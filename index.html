@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RifaqBooks | Vehicle ledgers</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --surface-2: #f9fafb;
+    --sidebar: #162232;
+    --sidebar-hover: #223349;
+    --sidebar-active: #2ca01c;
+    --text: #18222f;
+    --muted: #5c6b7c;
+    --border: #dce3ea;
+    --accent: #2ca01c;
+    --accent-hover: #228414;
+    --danger: #c62828;
+    --danger-bg: #fdecec;
+    --warn: #b26a00;
+    --warn-bg: #fff6e5;
+    --info: #1565c0;
+    --info-bg: #e8f2fc;
+    --radius: 10px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+  body.dark {
+    --bg: #0f1620;
+    --surface: #172130;
+    --surface-2: #1f2c3f;
+    --sidebar: #0b111a;
+    --sidebar-hover: #182436;
+    --text: #e7eef6;
+    --muted: #9fb0c4;
+    --border: #2c3d54;
+    --danger-bg: #3b191d;
+    --warn-bg: #3a2b10;
+    --info-bg: #152b44;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+  }
+  /* Sidebar */
+  aside {
+    width: 245px;
+    background: var(--sidebar);
+    color: #e6edf5;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .brand {
+    padding: 18px 18px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .brand-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--sidebar-active);
+    box-shadow: 0 0 0 4px rgba(44,160,28,0.22);
+  }
+  .nav-group { padding: 10px 10px 4px; }
+  .nav-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #8fa3b8;
+    padding: 6px 10px;
+  }
+  .nav-btn {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: #d6e1ec;
+    text-align: left;
+    padding: 9px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2px;
+  }
+  .nav-btn:hover { background: var(--sidebar-hover); }
+  .nav-btn.active {
+    background: var(--sidebar-active);
+    color: #fff;
+    font-weight: 600;
+  }
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  /* Main */
+  .main-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 220px;
+    max-width: 420px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13.5px;
+  }
+  main {
+    padding: 22px;
+    max-width: 1340px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  h1 { margin: 0; font-size: 22px; }
+  h2 { margin: 0 0 12px; font-size: 16px; }
+  .muted { color: var(--muted); font-size: 13px; }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-val { font-size: 24px; font-weight: 700; margin-top: 6px; }
+
+  button, .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  button:hover { background: var(--surface-2); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-danger {
+    background: var(--danger-bg);
+    border-color: rgba(198,40,40,0.35);
+    color: var(--danger);
+  }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+  }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-2);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .actions { white-space: nowrap; text-align: right; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .badge-paid { background: #e3f6e8; color: #1b6e29; }
+  .badge-open { background: var(--warn-bg); color: var(--warn); }
+  .badge-draft { background: var(--info-bg); color: var(--info); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 16, 26, 0.58);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 780px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Printable sheet */
+  .print-sheet {
+    background: #fff;
+    color: #111;
+    padding: 24px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #162232;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    z-index: 200;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.2s ease;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Print styles */
+  @media print {
+    body { background: #fff !important; color: #000 !important; display: block !important; }
+    aside, header, .no-print, .modal-backdrop:not(.printing) { display: none !important; }
+    .main-wrap, main { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+    .card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
+    .modal-backdrop.printing {
+      position: static !important;
+      background: #fff !important;
+      padding: 0 !important;
+      display: block !important;
+    }
+    .modal-backdrop.printing .modal {
+      max-width: 100% !important;
+      max-height: none !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+  }
+:root{--sidebar:#10283a;--sidebar-active:#126962;--sidebar-hover:#1e394e;--accent:#08766c;--accent-hover:#075b56;--bg:#f4f7fa;--border:#dfe6ed;--text:#132c40;--shadow:0 2px 4px #19324b05;--radius:14px}
+body{font-family:"Segoe UI",Arial,sans-serif}body.dark{color-scheme:dark;--accent:#117971}
+aside{width:222px}.brand{font-size:20px;letter-spacing:-.7px;padding:19px}.logo{background:#55dec0;color:#103446;border-radius:10px;padding:7px;display:flex}.nav-btn{justify-content:flex-start;gap:12px;padding:10px 13px}.nav-label{padding:8px 12px;font-size:10px;font-weight:700}.nav-group{padding:9px 13px 0}.sidebar-footer .btn{background:transparent;color:#d5e4ee;border:none;justify-content:flex-start;padding:8px;font-size:13px}.sidebar-footer .btn:hover{background:#ffffff14}
+header{padding:16px 3%;gap:9px}header .btn{padding:10px 13px;font-size:13px}.search-box{margin-right:auto;min-width:150px;padding:10px 14px}main{padding:26px 3%}h1{font-size:27px;letter-spacing:-.9px;margin-bottom:5px}h2{letter-spacing:-.3px}.card{padding:19px;min-width:0;overflow:auto}.grid-4{grid-template-columns:repeat(4,1fr)}.grid-4 .card,.grid-2 .card{margin:0}.kpi-val{font-size:clamp(19px,1.7vw,28px);letter-spacing:-.7px;margin-top:13px;overflow-wrap:anywhere}.kpi-label{display:flex;align-items:center;gap:9px;font-size:13px;text-transform:none;letter-spacing:0;font-weight:600}.tile{display:inline-flex;padding:7px;border-radius:9px}.hero{background:linear-gradient(118deg,#0a615d,#127c70);color:white;border:0}.hero .kpi-label{color:white}
+.filters,.split{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.split{justify-content:space-between;margin-bottom:15px}.split h2{margin:0}.filters select{width:auto;max-width:180px}.filters{margin-bottom:15px}.filters b{font-size:13px;margin-left:auto}.charts{grid-template-columns:1.45fr 1fr}.ring{width:144px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none}.ring div{background:var(--surface);border-radius:50%;display:grid;place-content:center;width:74%;height:74%;text-align:center;font-size:22px}.legend{display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:space-evenly;min-height:171px}.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.link{color:var(--accent);font-weight:600;background:none;border:0;padding:4px}.dark .link{color:#68deca}.badge{padding:5px 10px}td{vertical-align:middle;padding:13px 9px}tbody tr:hover{background:var(--surface-2)}th{font-size:11px;padding:11px 9px}.num{white-space:nowrap}.actions{white-space:normal;min-width:155px}.actions .btn{margin:2px}form .actions{min-width:40px}button:disabled{opacity:.5;cursor:default}input:focus,select:focus,textarea:focus{outline:2px solid #28af9970}.modal{width:min(940px,100%)}.modal form{overflow:auto}.modal table{min-width:590px}#menu{display:none}#prefs .btn{margin:5px}small{display:block;margin-top:4px;color:var(--muted)}#tools{display:none}
+@media(max-width:1160px){.charts{grid-template-columns:1fr 1fr}.ring{width:110px}.card{padding:14px}.grid-4{gap:8px}}
+@media screen and (max-width:1000px){aside{display:none;position:fixed;z-index:50;box-shadow:0 0 0 100vw #081b3166}body.menu aside{display:flex}#menu{display:flex}}
+@media(max-width:760px){.grid-4{grid-template-columns:1fr 1fr}.grid-2{grid-template-columns:1fr}header{gap:6px;padding:9px 3%}header .btn{padding:8px;font-size:12px}.search-box{min-width:100px}#btnQuickNewInvoice{margin-left:auto}.page-header{gap:6px}main{padding-top:16px}.kpi-label{font-size:12px}.tile{padding:4px}.filters select{max-width:43%}.actions{min-width:100px}.modal-backdrop{padding:6px}.modal table{min-width:525px}.modal .form-row{grid-template-columns:1fr 1fr}.form-row>*{min-width:0}}
+@media screen and (max-width:650px){
+:is(#overview,#invoicesTableWrap,#expensesTableWrap) table,:is(#overview,#invoicesTableWrap,#expensesTableWrap) tbody{display:block}
+:is(#overview,#invoicesTableWrap,#expensesTableWrap) thead{display:none}
+:is(#overview,#invoicesTableWrap,#expensesTableWrap) tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;border-top:1px solid var(--border);padding:12px 0}
+:is(#overview,#invoicesTableWrap,#expensesTableWrap) td{display:block;padding:2px;border:0;overflow-wrap:anywhere;max-width:100%}
+:is(#overview,#invoicesTableWrap,#expensesTableWrap) td.num{margin-left:auto;font-weight:bold}
+:is(#overview,#invoicesTableWrap,#expensesTableWrap) td.actions{width:100%;text-align:left}
+#overview td:nth-child(2){flex:1;min-width:42%}
+#overview td:nth-child(3){width:100%;color:var(--muted);font-size:12px}
+}
+#fcontrols #review{margin-left:auto}.money{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.plus{color:#088474}.minus{color:#bf4e3b}.dark .minus{color:#ff9985}.dark .plus{color:#58dcc0}
+#fbody .grid-4{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}#fbody .kpi-val{font-size:clamp(17px,1.6vw,25px)}#fbody .card{padding:16px}#fbody .hero .kpi-label{color:white}#fbody td{padding:11px 7px}#fbody tbody tr[data-v]{cursor:pointer}#fbody tbody tr[data-v]:hover{background:#12ab9512}.description{min-width:180px;max-width:385px;overflow-wrap:anywhere;line-height:1.45}.ftotal{font-weight:bold;background:var(--surface-2)}.fbar{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin:12px 0}.fbar span{border-left:3px solid #34b79e;padding-left:9px}#fbody details{font-size:13px;line-height:1.6}#fbody summary{cursor:pointer;font-weight:bold}#fbody p{line-height:1.55}#fbody .link{font-size:14px}
+body.fleetView header :is(#btnQuickNewExpense,#btnQuickNewInvoice,#currencySelect){display:none}
+@media(max-width:1150px){#fbody .grid-4{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:660px){#fbody .grid-4{grid-template-columns:repeat(2,1fr)}#fbody .hero{grid-column:span 2}#fbody .card{padding:11px}#fbody table,#fbody tbody{display:block}#fbody thead,#fbody tfoot{display:none}#fbody tbody tr{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border);padding:9px 0}#fbody td{display:block;padding:5px;text-align:left;border:0}#fbody td[data-label]:before{display:block;content:attr(data-label);font-size:11px;color:var(--muted)}#fbody .description{grid-column:span 2}}
+@media print{body.fleetView{color-scheme:light;--text:#111;--muted:#444;--bg:white;--surface:white;--surface-2:white;--border:#ccc}#fbody .card{break-inside:auto;overflow:visible;padding:5px}#fbody tr{break-inside:avoid}#fbody table,#fbody th,#fbody small{font-size:9px}#fbody .description{min-width:120px}#fbody .grid-4{grid-template-columns:repeat(5,1fr)}#fbody .hero,#fbody .hero .kpi-label{color:black;background:white}#fbody .kpi-val{font-size:14px}#fbody button.link{color:black}#fbody .no-print{display:none!important}@page{size:landscape;margin:10mm}}
+[hidden]{display:none!important}
+#saved{color:#a9c2cf;font-size:12px;padding:10px 7px}
+#day{width:auto}#fbody .kpi-label{gap:7px;font-size:13px}#fbody .kpi-val{font-size:clamp(18px,1.65vw,28px)}
+#fbody .grid-4 .card{padding:16px 14px}
+#fbody .kpi-label svg{flex:none}#fbody .kpi-label .tile{padding:5px}
+#fbody .hero{background:linear-gradient(115deg,#124158,#116c66)}
+#fbody .summary td{padding:10px 9px}
+#fbody .summary tbody tr:hover{background:#13978412}
+#fbody .grid-2{grid-template-columns:1.6fr 1fr}
+#fbody .grid-2 .card{padding:20px}
+#fbody .grid-2 h2{font-size:16px}
+#fbody .legend{flex-wrap:nowrap;gap:14px;justify-content:space-around}
+#fbody .legend>div:last-child{flex:1;min-width:120px}
+#fbody .ring{width:clamp(108px,10vw,160px)}
+#fbody .legend .split{font-size:12px;gap:5px;padding:7px 0;border-bottom:1px solid var(--border);margin:0}
+#fbody .legend .split b{font-size:13px}
+#fbody .num,#fbody .money{font-variant-numeric:tabular-nums}
+#fbody .empty{padding:48px 24px;text-align:center}#fbody .empty h2{font-size:22px}
+#fbody .empty p{max-width:480px;margin:15px auto}
+#fbody .empty .btn{margin:5px}
+#fbody .link{font-size:13px}#fbody td{font-size:13px}#fbody .description{min-width:160px}
+#fbody .badge{white-space:nowrap}.dateCell{white-space:nowrap}
+#fbody .note{font-size:12px;color:var(--muted);line-height:1.5}
+#fbody .attention{color:var(--warn);background:var(--warn-bg);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+#fbody .attention button{color:inherit;text-decoration:underline}
+#fe-net{font-size:16px;color:var(--text)}
+#fedit .split{margin:0;border-top:1px solid var(--border);padding-top:16px}
+#fedit input,#fedit select{padding:10px}
+#fedit label{margin-bottom:6px}
+#fedit .form-row{gap:16px;margin-bottom:16px}
+#fedit .figures{padding:14px;border-radius:10px;background:var(--surface-2)}
+#fedit .figures input{font-size:17px;font-weight:600}
+#modalBody p{font-size:14px;line-height:1.6}
+#modalBody .btn{margin:3px}
+@media(max-width:1180px){#fbody .grid-2{grid-template-columns:1.25fr 1fr}#fbody .legend{flex-wrap:wrap}}
+@media(max-width:810px){#fbody .grid-2{grid-template-columns:1fr}#fbody .grid-4{grid-template-columns:repeat(2,1fr)}#fbody .hero{grid-column:span 2}}
+@media(max-width:660px){#fbody .grid-4 .card{padding:10px}#fbody .kpi-label{font-size:12px}header .search-box{min-width:49%}#expense{margin-left:auto}#fbody .summary td{padding:4px}#fbody .grid-2 .card{padding:12px}#fcontrols #review{margin:0}#fedit .form-row{gap:9px}#fedit .figures{grid-template-columns:1fr}#fedit .split button{margin-top:6px}#fbody .legend{min-height:125px}}
+@media print{#fbody .grid-2{display:none}#fbody .hero{background:white}#fbody td,#fbody th,#fbody .summary td{font-size:10px;padding:5px}#fbody .grid-4 .card{padding:7px}#fbody .kpi-val{font-size:15px}.tile{display:none}#fbody .grid-4{grid-template-columns:repeat(5,1fr)}#fbody .hero{grid-column:auto}}
+</style></head><body class="fleetView"><aside>
+<div class="brand"><span class="logo"></span>RifaqBooks</div>
+<div class="nav-group"><div class="nav-label">Workspace</div>
+<button class="nav-btn" data-tab="Overview">Dashboard</button>
+<button class="nav-btn" data-tab="Ledgers">Vehicle ledgers</button>
+<button class="nav-btn" data-tab="Daily">Daily register</button></div>
+<div class="nav-group"><div class="nav-label">Registers</div>
+<button class="nav-btn" data-tab="Trips">Trip income</button>
+<button class="nav-btn" data-tab="Driver">Driver expenses</button>
+<button class="nav-btn" data-tab="Maintenance">Maintenance</button>
+<button class="nav-btn" data-tab="Payroll">Payroll</button></div>
+<div class="nav-group"><div class="nav-label">Manage</div>
+<button class="nav-btn" onclick="vehicles()">Fleet list</button>
+<button class="nav-btn" onclick="settings()">Settings &amp; backup</button></div>
+<div class="sidebar-footer"><button class="btn" onclick="backup()">↓　Download backup</button><button class="btn" onclick="$('restore').click()">↑　Restore backup</button><input hidden type="file" accept=".json" id="restore"><button class="btn" onclick="state.dark=!state.dark;saveState();renderAll()">◐　Switch theme</button><div id="saved">Stored in this browser</div></div>
+</aside>
+<div class="main-wrap"><header><button id="menu" aria-label="Open menu" onclick="document.body.classList.add('menu')">☰</button><input type="search" class="search-box" id="globalSearch" placeholder="Search vehicle, driver, delivery…"><button id="undo" onclick="undoChange()" disabled>Undo</button><button class="btn" id="expense" onclick="entryForm(null,'Driver expense')">+ Expense</button><button class="btn btn-primary" id="trip" onclick="entryForm(null,'Exit')">+ Trip income</button></header>
+<main><section class="page active" id="page-fleet"><div class="page-header"><div><h1 id="headline"></h1><div class="muted" id="fleetSub"></div></div><div class="filters no-print" style="margin:0"><button class="btn" onclick="fleetCSV()">Export CSV</button><button class="btn" onclick="window.print()">Print / PDF</button></div></div>
+<div class="filters no-print" id="fcontrols"><select id="fmonth" aria-label="Month"></select><input type="date" id="day" aria-label="Day" hidden><select id="scope" aria-label="Group"><option value="Fleet">Listed fleet</option><option value="Review">Unlisted vehicles</option><option value="Outside">Outside trips</option><option value="All">All records</option></select><select id="fv" aria-label="Vehicle"></select><button class="link" onclick="clearFleet()">Clear</button><button class="btn" id="review" onclick="reviewImport()">Import notes</button></div>
+<div id="fbody"></div><datalist id="numbers"></datalist></section>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalBox">
+    <div class="modal-header">
+      <h2 id="modalTitle" style="margin:0;">Modal</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-sm" id="modalPrintBtn" style="display:none;">Print</button>
+        <button class="btn btn-sm" id="modalCloseBtn">Close</button>
+      </div>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY="rifaq_daily_web_v1",startData={"company": "Al Rifaq Transport Co.", "fleet": [], "roster": {}, "dark": false, "notes": ""};
+let state=loadState();
+const $=id=>document.getElementById(id), cents=n=>Math.round((n+Number.EPSILON)*100)/100;
+const today=(offset=0)=>{let d=new Date();d.setDate(d.getDate()+offset);return d.toLocaleDateString("sv-SE")};
+let historyStack=[],last;
+function commit(remember=true){
+ const next=JSON.stringify(state);
+ try{localStorage.setItem(STORAGE_KEY,next)}catch(err){state=JSON.parse(last);alert("Unable to save. Check browser storage. Your changes were not saved.");throw err}
+ if(remember&&last!==next){historyStack.push(last);if(historyStack.length>15)historyStack.shift()}
+ last=next;$("undo").disabled=!historyStack.length;
+}
+function undoChange(){if(!historyStack.length)return;state=JSON.parse(historyStack.pop());commit(false);renderAll();toast("Last change undone")}
+const paths=["M4 19V9h4v10zm6 0V5h4v14zm6 0V2h4v17z","M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z","M5 2h10l4 4v16H5zM9 10h6M9 14h6M9 18h4","M3 6h17v14H3zM4 6l13-4v4M21 11h-6v4h6z","M15 21v-3a6 5 0 0 0-12 0v3M9 3a4 4 0 1 0 .01 0M17 5q6 4 0 7M18 15q4 1 3 6","M3 10l2-7h14l2 7q-3 5-6 0-3 5-6 0-3 5-6 0M5 13v8h14v-8M10 21v-6h4v6","M2 9l10-6 10 6H2M5 12v6M12 12v6M19 12v6M2 21h20","M4 5h2M10 5h10M4 12h2M10 12h10M4 19h2M10 19h10","M19 13v8H3V5h9M9 15l1-4L19 2l3 3-9 9z","M12 5Q6 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 1v15","M3 20V4M3 20h18M7 15l5-6 3 3 6-8","M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 8v5l3 2","M4 16l6-6 4 4 7-9M15 5h6v6"];
+function icon(i){return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`}
+function opts(el,values,title){let old=el.value;el.innerHTML='<option value="">'+title+'</option>'+values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");if(values.includes(old))el.value=old}
+function saveState() {
+  commit();
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function uid(prefix) {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+const modalBackdrop = document.getElementById("modalBackdrop");
+const modalTitle = document.getElementById("modalTitle");
+const modalBody = document.getElementById("modalBody");
+const modalPrintBtn = document.getElementById("modalPrintBtn");
+
+function openModal(title, html, onPrint = null) {
+  modalTitle.textContent = title;
+  modalBody.innerHTML = html;
+  if (onPrint) {
+    modalPrintBtn.style.display = "inline-flex";
+    modalPrintBtn.onclick = onPrint;
+  } else {
+    modalPrintBtn.style.display = "none";
+    modalPrintBtn.onclick = null;
+  }
+  modalBackdrop.classList.add("open");
+}
+
+function closeModal() {
+  modalBackdrop.classList.remove("open");
+  modalBackdrop.classList.remove("printing");
+}
+document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+const fm=$("fmonth"),fv=$("fv"),scopeBox=$("scope"),fkeys=["income","driverCost","maintenance","payroll"],labels=["Trip income","Driver expenses","Maintenance","Payroll","Net balance"],types=["Exit","Backload","Outside","Maintenance","Payroll","Driver expense"];
+const amount=n=>Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),balance=x=>cents(x.income-x.driverCost-x.maintenance-x.payroll),groupOf=x=>x.type==="Outside"?"Outside":Object.hasOwn(roster,x.v)?"Fleet":"Review";
+const groupTitle=v=>roster[v]==="Partner Truck"?"Partner truck":Object.hasOwn(roster,v)?"Fleet":"Unlisted";
+let shown=[],initialMonth="";
+function checkFleet(rows){
+ if(!Array.isArray(rows)||new Set(rows.map(x=>x.id)).size!==rows.length||rows.some(x=>!/^[-\w]+$/.test(x.id)||typeof x.id!=="string"||!types.includes(x.type)||typeof x.v!=="string"||!/^\d{4}-\d\d-\d\d$/.test(x.date)||fkeys.some(k=>!Number.isFinite(x[k]))))throw Error()
+}
+function totals(rows){return [...fkeys.map(k=>cents(rows.reduce((n,x)=>n+x[k],0))),cents(rows.reduce((n,x)=>n+balance(x),0))]}
+let tab="Overview",roster=state.roster;
+const currentPage="fleet",day=$("day"),qbox=$("globalSearch"),titles={Overview:"Fleet dashboard",Ledgers:"Vehicle ledgers",Daily:"Daily register",Trips:"Trip income",Driver:"Driver expenses",Maintenance:"Maintenance",Payroll:"Driver payroll"};
+const tripTypes=types.slice(0,3),isTrip=x=>tripTypes.includes(x.type);
+function loadState(){
+ let raw=localStorage.getItem(STORAGE_KEY);return raw?JSON.parse(raw):structuredClone(startData)
+}
+function renderAll(){roster=state.roster;document.body.classList.toggle("dark",!!state.dark);renderFleet()}
+function visit(t){
+ tab=t;document.body.classList.remove("menu");qbox.value="";
+ if(t==="Daily"){day.value=today();scopeBox.value="All";fv.value=""}
+ renderAll();window.scrollTo(0,0)
+}
+function settings(){
+ openModal("Settings & backup",`<label>Company name</label><input id="business" value="${esc(state.company)}"><p>Amounts are recorded in QAR. Trips count as income on their loaded date. Enter driver money on the trip or as a separate expense, only once.</p><button class="btn btn-primary" id="saveBiz">Save name</button><hr><p>This app stores entries in this browser on this site. It does not sync between devices. Save a backup before switching browsers, clearing data or moving to another site. Keep your data files private.</p><button class="btn" onclick="backup()">Download backup</button> <button class="btn" onclick="$('restore').click()">Restore backup</button>`);
+ $("saveBiz").onclick=()=>{state.company=$("business").value.trim()||"Fleet";saveState();renderAll();closeModal()}
+}
+function vehicles(){
+ openModal("Fleet list",`<form id="addTruck"><div class="form-row"><div><label>Vehicle number</label><input id="newTruck" list="numbers" required></div><div><label>Group</label><select id="newGroup"><option>Fleet</option><option>Partner Truck</option></select></div></div><button class="btn btn-primary">Add or update vehicle</button></form><p>Removing a vehicle from this list keeps its records under Unlisted vehicles.</p><div id="listTrucks"></div>`);
+ for(const v of Object.keys(roster)){
+ const d=document.createElement("div");d.className="split";d.innerHTML=`<b>${esc(v)}</b><span class="muted">${esc(roster[v])}</span><button class="btn btn-sm">Remove from list</button>`;
+ d.querySelector("button").onclick=()=>{delete roster[v];saveState();renderAll();vehicles()};$("listTrucks").append(d)}
+ $("addTruck").onsubmit=e=>{e.preventDefault();const v=$("newTruck").value.trim();if(!v||v==="__proto__")return;roster[v]=$("newGroup").value;saveState();renderAll();vehicles()}
+}
+function backup(){
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));a.download="Fleet-backup-"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+$("restore").onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value="";
+ let result;
+ try{
+ const data=JSON.parse(await file.text());checkFleet(data.fleet);
+ if(data.fleet.some(x=>!x.v.trim()||Object.values(x).some(y=>y!=null&&!["string","number","boolean"].includes(typeof y))))throw Error();
+ const legacy=data.fleet.some(x=>x.id.startsWith("sep-"));
+ const list=data.roster||Object.fromEntries(data.fleet.filter(x=>x.type==="Payroll"||!legacy).map(x=>[x.v,"Fleet"]));
+ if(!list||typeof list!=="object"||Array.isArray(list)||Object.values(list).some(v=>!["Fleet","Partner Truck"].includes(v)))throw Error();
+ result={company:String(data.company||state.company),fleet:data.fleet,roster:list,dark:!!data.dark,notes:typeof data.notes==="string"?data.notes:""};
+ }catch{alert("Choose a valid RifaqBooks fleet JSON backup.");return}
+ if(state.fleet.length&&!confirm("Replace "+state.fleet.length+" current entries with "+result.fleet.length+" backup entries?"))return;
+ state=result;saveState();closeModal();initialMonth="";fm.innerHTML="";scopeBox.value="Fleet";fv.value="";visit("Overview");toast("Restored "+state.fleet.length+" records")
+}
+function reviewImport(){openModal("Original import notes",'<p style="white-space:pre-line">'+esc(state.notes)+'</p>')}
+function key(c,t){return '<span class="key" style="background:'+c+'"></span>'+esc(t)}
+function charts(rows,a){
+ const expense=cents(a[1]+a[2]+a[3]),colors=["#16867d","#ed9760","#6185ca","#ac83c6"];
+ let end=new Date(+fm.value.slice(0,4),+fm.value.slice(-2),0).getDate();
+ const bars=Array.from({length:Math.ceil(end/5)},(_,i)=>{
+ let b=totals(rows.filter(x=>Math.floor((+x.date.slice(-2)-1)/5)===i));
+ let start=i*5+1,finish=Math.min(end,start+4);return [start===finish?start:start+"–"+finish,b[0],cents(b[1]+b[2]+b[3])]});
+ let max=Math.max(1,...bars.flatMap(b=>b.slice(1))),step=10**Math.floor(Math.log10(max/4)),limit=4*Math.ceil(max/(4*step))*step;
+ const svg=`<svg viewBox="0 0 520 185" style="width:100%;max-height:230px;color:var(--muted);font-size:11px" fill="currentColor" role="img" aria-label="Trip income and total expenses by date range">${[0,1,2,3,4].map(i=>`<path d="M55 ${150-i*34}H515" stroke="var(--border)" stroke-dasharray="4 3"/><text x="45" y="${154-i*34}" text-anchor="end">${Intl.NumberFormat("en",{notation:"compact",maximumSignificantDigits:3}).format(limit*i/4)}</text>`).join("")}${bars.map(([name,b,c],i)=>`<g transform="translate(${55+455*(i+.5)/bars.length} 0)"><text text-anchor="middle" y="173">${name}</text>${[b,c].map((n,j)=>`<rect x="${j?2:-20}" width="18" rx="3" y="${150-136*n/limit}" height="${136*n/limit}" fill="${colors[j]}"><title>Days ${name} · ${j?"Expenses":"Trip income"} · QAR ${amount(n)}</title></rect>`).join("")}</g>`).join("")}</svg>`;
+ let stop=0;const grad=a.slice(1,4).map((n,i)=>colors[i+1]+" "+stop+"% "+(stop+=100*n/expense)+"%").join(",");
+ return `<div class="grid-2 no-print"><div class="card"><div class="split"><h2>Income vs expenses</h2><span class="muted">Days of month</span></div><div class="muted">${key(colors[0],"Trip income")}　${key(colors[1],"Total expenses")}</div>${svg}</div><div class="card"><h2>Expense breakdown</h2><div class="legend"><div class="ring" style="background:${expense?"conic-gradient("+grad+")":"var(--border)"}"><div><strong>${rows.filter(isTrip).length}</strong><span class="muted">Trips</span></div></div><div>${["Driver","Maintenance","Payroll","Total"].map((l,i)=>`<div class="split"><span>${i===3?l:key(colors[i+1],l)}</span><b>${amount(i===3?expense:a[i+1])}</b></div>`).join("")}</div></div><div class="note">Includes trip money and separate driver expenses.</div></div></div>`
+}
+function clearFleet(){fv.value="";qbox.value="";renderFleet()}
+function pickTruck(v){tab="Ledgers";fv.value=v;renderFleet();window.scrollTo(0,0)}
+fm.onchange=()=>{qbox.value="";renderFleet()};scopeBox.onchange=clearFleet;fv.onchange=renderFleet;day.onchange=renderFleet;qbox.oninput=renderFleet;
+function renderFleet(){
+ const overview=tab==="Overview",ledger=tab==="Ledgers",daily=tab==="Daily";
+ $("review").hidden=!state.notes;
+ document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ const months=[...new Set([...state.fleet.map(x=>x.date.slice(0,7)),today().slice(0,7)])].sort().reverse();
+ const m=initialMonth||fm.value||state.fleet.map(x=>x.date.slice(0,7)).sort().pop();initialMonth="";
+ fm.innerHTML=months.map(v=>`<option value="${v}">${new Date(v+"-01T12:00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</option>`).join("");
+ if(months.includes(m))fm.value=m;
+ fm.hidden=daily;day.hidden=!daily;
+ const q=qbox.value.trim().toLowerCase(),all=state.fleet.filter(x=>daily?x.date===day.value:x.date.startsWith(fm.value)),base=all.filter(x=>scopeBox.value==="All"||groupOf(x)===scopeBox.value);
+ const vs=[...new Set([...base.map(x=>x.v),...(["Fleet","All"].includes(scopeBox.value)?Object.keys(roster):[])])].sort((a,b)=>a.localeCompare(b,"en",{numeric:true}));
+ opts(fv,vs,"All vehicles");
+ $("numbers").innerHTML=[...new Set([...Object.keys(roster),...state.fleet.map(x=>x.v)])].map(v=>`<option value="${esc(v)}"></option>`).join("");
+ const v=fv.value;
+ const matches=x=>tab==="Trips"?isTrip(x):tab==="Driver"?x.driverCost>0:tab==="Maintenance"||tab==="Payroll"?x.type===tab:true;
+ shown=base.filter(x=>matches(x)&&(!v||v===x.v)&&(!q||Object.values(x).join(" ").toLowerCase().includes(q))).sort((a,b)=>a.date.localeCompare(b.date));
+ const sums=totals(shown),nums=[...new Set(shown.map(x=>x.v))].sort((a,b)=>a.localeCompare(b,"en",{numeric:true})),summary=(overview||ledger)&&!v;
+ $("headline").textContent=ledger&&v?"Vehicle "+v:titles[tab];
+ $("fleetSub").textContent=[state.company,daily?day.value:fm.selectedOptions[0]?.text,scopeBox.selectedOptions[0].text,v?"Vehicle "+v:"","QAR",q?"Filtered by "+q:""].filter(Boolean).join("   /   ");
+ const cards=sums.map((n,i)=>`<div class="card ${i===4?"hero":""}"><div class="kpi-label"><span class="tile" style="background:${["#def6ef","#fff0e1","#e3ecff","#f0e6ff","#ffffff20"][i]};color:${["#077968","#bb610d","#345aaf","#8550ae","white"][i]}">${icon([12,3,5,4,10][i])}</span>${labels[i]}</div><div class="kpi-val">${amount(n)}</div></div>`).join("");
+ const cells=a=>a.map((n,i)=>`<td class="money ${i===4?(n<0?"minus":"plus"):""}" data-label="${i===4&&!summary?"Running balance":labels[i]}">${i===4?"<b>":""}${amount(n)}${i===4?"</b>":""}</td>`).join("");
+ const trips=shown.filter(isTrip),register=!(overview||ledger||daily);
+ const lines=summary?nums.map(num=>{
+ const rows=shown.filter(x=>x.v===num),a=totals(rows);
+ return `<tr data-v="${esc(num)}"><td><button class="link">${esc(num)} →</button><small>${groupTitle(num)}</small></td><td data-label="Trips">${rows.filter(isTrip).length}</td>${cells(a)}</tr>`}).join(""):"";
+ let running=0;
+ const idx={Trips:0,Driver:1,Maintenance:2,Payroll:3}[tab];
+ const detail=summary?"":shown.map(x=>{
+ running=cents(running+balance(x));
+ return `<tr><td class="dateCell">${esc(x.date)}<small>${esc(x.type)}</small>${!v?'<b>'+esc(x.v)+'</b>':""}</td><td class="description"><b>${esc([x.route,x.ref,x.details,x.type==="Payroll"?"Salary":""].filter(Boolean).join(" · "))}</b><div>${esc([x.driver,x.party,x.category,x.status,x.note].filter(Boolean).join(" · "))}</div><small>${esc(x.source||"Manual entry")}${x.edited?" · Edited":""}</small></td>${register?`<td class="money" data-label="${labels[idx]}">${amount(x[fkeys[idx]])}</td>`:cells([...fkeys.map(k=>x[k]),running])}<td class="no-print"><button class="btn btn-sm" onclick="entryForm('${x.id}')">Edit</button></td></tr>`}).join("");
+ const info=tripTypes.map(t=>{let rows=trips.filter(x=>x.type===t);return rows.length?`<span>${t} · ${rows.length} ${rows.length===1?"trip":"trips"} · ${amount(totals(rows)[0])}</span>`:""}).join("");
+ const excluded=all.filter(x=>groupOf(x)!=="Fleet"&&(!v||v===x.v)&&matches(x)).length;
+ const block=register?"":`<div class="grid-4">${cards}</div>${overview&&shown.length?charts(shown,sums):""}`;
+ const name=register?labels[idx]+" · QAR "+amount(sums[idx]):daily?"Daily activity":v?"Vehicle "+esc(v):"Vehicle performance";
+ const empty=!state.fleet.length;
+ $("fbody").innerHTML=block+(empty?`<div class="card empty"><h2>Start your vehicle ledger</h2><p class="muted">Restore your private JSON backup or record your first trip. Each trip adds income and deducts any driver money entered with it.</p><button class="btn btn-primary" onclick="$('restore').click()">Restore backup</button><button class="btn" onclick="entryForm()">+ First trip</button></div>`:`<div class="card"><div class="split"><h2>${name} <span class="muted"> · ${shown.length} records${v?"":" · "+nums.length+" vehicles"}</span></h2>${register?`<button class="btn no-print" onclick="entryForm(null,'${['Exit','Driver expense','Maintenance','Payroll'][idx]}')">+ Add entry</button>`:v?'<button class="link no-print" onclick="clearFleet()">← All vehicles</button>':summary?'<span class="muted no-print">Select a vehicle for its monthly ledger</span>':""}</div>
+ ${!register?`<div class="fbar">${info}<span>Trip margin · ${amount(sums[0]-sums[1])}</span></div>`:""}
+ ${scopeBox.value==="Fleet"&&excluded?`<div class="attention no-print">${excluded} outside or unlisted entries excluded. <button class="link" onclick="scopeBox.value='All';renderFleet()">Include all</button></div>`:""}
+ ${shown.length?`<table class="summary"><thead><tr>${summary?"<th>Vehicle</th><th>Trips</th>":"<th>Date / Type</th><th>Details</th>"}${register?'<th class="num">'+labels[idx]+'</th>':labels.map((l,i)=>'<th class="num">'+(!summary&&i===4?"Running balance":l)+'</th>').join("")}${!summary?'<th class="no-print"></th>':""}</tr></thead><tbody>${summary?lines:detail}</tbody><tfoot><tr class="ftotal"><td colspan="2">Total · QAR</td>${register?'<td class="money">'+amount(sums[idx])+'</td>':cells(sums)}${summary?"":'<td class="no-print"></td>'}</tr></tfoot></table>`:"<p>No records for this selection. Choose another date or add an entry.</p>"}
+ <p class="note">${register?"The register shows matching entries. Edit opens the full original record. CSV includes all fields.":"Balance starts at zero for the selected period. Trip income less driver expenses, maintenance and payroll."} Filters apply to totals and exports.</p></div>`);
+ document.querySelectorAll("#fbody tr[data-v]").forEach(r=>r.onclick=()=>pickTruck(r.dataset.v));
+}
+function entryForm(id,kind="Exit",prior=null){
+ const old=state.fleet.find(x=>x.id===id),x=old||{date:prior?.date||(tab==="Daily"?day.value:today()),v:prior?.v||fv.value,type:prior?.type||kind,driver:prior?.driver||""};
+ const field=(k,l,t="text")=>`<div><label for="fe-${k}">${l}</label><input id="fe-${k}" type="${t}" value="${esc(x[k]??"")}" ${k==="v"?'list="numbers" required':k==="date"?"required":t==="number"?'min="0" step="0.01"':""}></div>`;
+ openModal(old?"Edit vehicle entry":isTrip(x)?"Record trip income":"Record expense",`<form id="fedit"><div class="form-row">${field("v","Vehicle","text")}${field("date","Date","date")}<div><label>Entry type</label><select id="fe-type">${(old?types:isTrip(x)?tripTypes:types.slice(3)).map(t=>`<option ${x.type===t?"selected":""}>${t}</option>`).join("")}</select></div></div>
+ <div class="form-row">${field("driver","Driver")}${field("route","Destination / Origin")}${field("ref","Delivery note / Reference")}</div>
+ <div class="form-row">${field("party","Contact / Agent / Supplier")}${field("status","Invoice status")}${field("category","Category")}</div>
+ <div class="form-row">${field("details","Description")}${field("note","Remarks")}</div>
+ <div class="form-row figures">${fkeys.map((k,i)=>field(k,labels[i]+" (QAR)","number")).join("")}</div>
+ <div class="split"><div class="muted">${esc(x.source||"Manual entry")} · <b id="fe-net"></b></div><div>${old?'<button type="button" class="btn btn-danger" id="fremove">Delete</button>':""} ${old?"":'<button class="btn" id="another">Save &amp; add another</button>'} <button class="btn btn-primary">Save entry</button></div></div></form>`);
+ const get=k=>$("fe-"+k).value.trim();
+ function update(){
+ let t=get("type"),allowed=t==="Payroll"?["payroll"]:t==="Maintenance"?["maintenance"]:t==="Driver expense"?["driverCost"]:["income","driverCost"];
+ let trip=tripTypes.includes(t);
+ for(let key of ["route","status","category"]){let el=$("fe-"+key);el.parentNode.hidden=key==="category"?trip:!trip}
+ $("fe-income").required=trip;$("fe-income").min=trip?"0.01":"0";
+ let a={};for(let k of fkeys){let el=$("fe-"+k);el.disabled=!allowed.includes(k);el.parentNode.hidden=el.disabled;a[k]=el.disabled?0:Number(el.value)}
+ $("fe-net").textContent="Net QAR "+amount(balance(a));return a}
+ $("fedit").oninput=update;update();
+ if(old)$("fremove").onclick=()=>{if(confirm("Delete this entry from the vehicle ledger?")){state.fleet=state.fleet.filter(r=>r.id!==id);saveState();closeModal();renderAll()}};
+ $("fedit").onsubmit=e=>{e.preventDefault();let r={...x,...update(),id:id||uid("fleet"),edited:!!old};
+ for(let k of ["date","v","type","driver","route","ref","party","status","category","details","note"])r[k]=get(k);
+ if(!r.v||!fkeys.some(k=>r[k]>0))return alert("Enter a vehicle and at least one positive amount.");
+ if(r.v==="__proto__")return;
+ if(!old&&isTrip(r)&&r.ref&&state.fleet.some(y=>y.v===r.v&&y.ref===r.ref&&isTrip(y))&&!confirm("This vehicle already has that delivery reference. Save another trip?"))return;
+ if(!Object.hasOwn(roster,r.v)&&r.type!=="Outside"&&r.v!==old?.v&&confirm("Add "+r.v+" to the listed fleet? Cancel keeps this entry under Unlisted vehicles."))roster[r.v]="Fleet";
+ if(old)Object.assign(old,r);else state.fleet.push(r);
+ saveState();closeModal();initialMonth=r.date.slice(0,7);day.value=r.date;scopeBox.value=groupOf(r);qbox.value="";
+ if(tab!=="Daily"&&tab!=="Overview")tab="Ledgers";
+ renderAll();fv.value=r.v;
+ if(tab==="Overview")fv.value="";
+ renderFleet();toast("Saved · "+r.v+" · "+r.date);
+ if(e.submitter?.id==="another")entryForm(null,r.type,r)}
+}
+function fleetCSV(){
+ const cols=["v","date","type","driver","route","ref","party","status","category","details","note",...fkeys];
+ let rolling=new Map(),rows=[["Vehicle","Date","Type","Driver","Destination / Origin","Delivery","Contact / Agent / Supplier","Invoice status","Category","Details","Remarks",...labels.slice(0,4),"Entry net","Vehicle running balance","Source","Edited"]];
+ for(let x of shown.slice().sort((a,b)=>a.v.localeCompare(b.v))){rolling.set(x.v,cents((rolling.get(x.v)||0)+balance(x)));rows.push([...cols.map(k=>x[k]),balance(x),rolling.get(x.v),x.source,x.edited?"Yes":""])}
+ const csv=rows.map(r=>r.map(v=>'"'+String(typeof v==="string"&&/^[=+@\-\t\r]/.test(v)&&v!=="-"?"'"+v:v??"").replaceAll('"','""')+'"').join(",")).join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));a.download="Ledger-"+(tab==="Daily"?day.value:fm.value)+"-"+tab+"-"+(fv.value||scopeBox.value)+"-QAR.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+
+last=JSON.stringify(state);
+document.querySelector(".logo").innerHTML=icon(0);
+document.querySelectorAll(".nav-btn").forEach((b,i)=>{b.insertAdjacentHTML("afterbegin",icon([1,9,11,12,3,5,4,7,6][i]));if(b.dataset.tab)b.onclick=()=>visit(b.dataset.tab)});
+document.addEventListener("click",e=>{if(!e.target.closest("aside,#menu")||e.target.closest(".sidebar-footer,.nav-btn"))document.body.classList.remove("menu")},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.body.classList.remove("menu");closeModal()}});
+renderAll();
+</script></body></html>

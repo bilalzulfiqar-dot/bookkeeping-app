@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Al Rifaq | Vehicle ledgers</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --surface-2: #f9fafb;
+    --sidebar: #162232;
+    --sidebar-hover: #223349;
+    --sidebar-active: #2ca01c;
+    --text: #18222f;
+    --muted: #5c6b7c;
+    --border: #dce3ea;
+    --accent: #2ca01c;
+    --accent-hover: #228414;
+    --danger: #c62828;
+    --danger-bg: #fdecec;
+    --warn: #b26a00;
+    --warn-bg: #fff6e5;
+    --info: #1565c0;
+    --info-bg: #e8f2fc;
+    --radius: 10px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+  body.dark {
+    --bg: #0f1620;
+    --surface: #172130;
+    --surface-2: #1f2c3f;
+    --sidebar: #0b111a;
+    --sidebar-hover: #182436;
+    --text: #e7eef6;
+    --muted: #9fb0c4;
+    --border: #2c3d54;
+    --danger-bg: #3b191d;
+    --warn-bg: #3a2b10;
+    --info-bg: #152b44;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+  }
+  /* Sidebar */
+  aside {
+    width: 245px;
+    background: var(--sidebar);
+    color: #e6edf5;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .brand {
+    padding: 18px 18px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .brand-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--sidebar-active);
+    box-shadow: 0 0 0 4px rgba(44,160,28,0.22);
+  }
+  .nav-group { padding: 10px 10px 4px; }
+  .nav-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #8fa3b8;
+    padding: 6px 10px;
+  }
+  .nav-btn {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: #d6e1ec;
+    text-align: left;
+    padding: 9px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2px;
+  }
+  .nav-btn:hover { background: var(--sidebar-hover); }
+  .nav-btn.active {
+    background: var(--sidebar-active);
+    color: #fff;
+    font-weight: 600;
+  }
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  /* Main */
+  .main-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 220px;
+    max-width: 420px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13.5px;
+  }
+  main {
+    padding: 22px;
+    max-width: 1340px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  h1 { margin: 0; font-size: 22px; }
+  h2 { margin: 0 0 12px; font-size: 16px; }
+  .muted { color: var(--muted); font-size: 13px; }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-val { font-size: 24px; font-weight: 700; margin-top: 6px; }
+
+  button, .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  button:hover { background: var(--surface-2); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-danger {
+    background: var(--danger-bg);
+    border-color: rgba(198,40,40,0.35);
+    color: var(--danger);
+  }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+  }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-2);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .actions { white-space: nowrap; text-align: right; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .badge-paid { background: #e3f6e8; color: #1b6e29; }
+  .badge-open { background: var(--warn-bg); color: var(--warn); }
+  .badge-draft { background: var(--info-bg); color: var(--info); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 16, 26, 0.58);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 780px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Printable sheet */
+  .print-sheet {
+    background: #fff;
+    color: #111;
+    padding: 24px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #162232;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    z-index: 200;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.2s ease;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Print styles */
+  @media print {
+    body { background: #fff !important; color: #000 !important; display: block !important; }
+    aside, header, .no-print, .modal-backdrop:not(.printing) { display: none !important; }
+    .main-wrap, main { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+    .card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
+    .modal-backdrop.printing {
+      position: static !important;
+      background: #fff !important;
+      padding: 0 !important;
+      display: block !important;
+    }
+    .modal-backdrop.printing .modal {
+      max-width: 100% !important;
+      max-height: none !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+  }
+:root{--sidebar:#10283a;--sidebar-active:#126962;--sidebar-hover:#1e394e;--accent:#08766c;--accent-hover:#075b56;--bg:#f4f7fa;--border:#dfe6ed;--text:#132c40;--shadow:0 2px 4px #19324b05;--radius:14px}
+body{font-family:"Segoe UI",Arial,sans-serif}body.dark{color-scheme:dark;--accent:#117971}
+aside{width:222px}.brand{font-size:20px;letter-spacing:-.7px;padding:19px}.logo{background:#55dec0;color:#103446;border-radius:10px;padding:7px;display:flex}.nav-btn{justify-content:flex-start;gap:12px;padding:10px 13px}.nav-label{padding:8px 12px;font-size:10px;font-weight:700}.nav-group{padding:9px 13px 0}.sidebar-footer .btn{background:transparent;color:#d5e4ee;border:none;justify-content:flex-start;padding:8px;font-size:13px}.sidebar-footer .btn:hover{background:#ffffff14}
+header{padding:16px 3%;gap:9px}header .btn{padding:10px 13px;font-size:13px}.search-box{margin-right:auto;min-width:150px;padding:10px 14px}main{padding:26px 3%}h1{font-size:27px;letter-spacing:-.9px;margin-bottom:5px}h2{letter-spacing:-.3px}.card{padding:19px;min-width:0;overflow:auto}.grid-4{grid-template-columns:repeat(4,1fr)}.grid-4 .card,.grid-2 .card{margin:0}.kpi-val{font-size:clamp(19px,1.7vw,28px);letter-spacing:-.7px;margin-top:13px;overflow-wrap:anywhere}.kpi-label{display:flex;align-items:center;gap:9px;font-size:13px;text-transform:none;letter-spacing:0;font-weight:600}.tile{display:inline-flex;padding:7px;border-radius:9px}.hero{background:linear-gradient(118deg,#0a615d,#127c70);color:white;border:0}.hero .kpi-label{color:white}
+.filters,.split{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.split{justify-content:space-between;margin-bottom:15px}.split h2{margin:0}.filters select{width:auto;max-width:180px}.filters{margin-bottom:15px}.filters b{font-size:13px;margin-left:auto}.charts{grid-template-columns:1.45fr 1fr}.ring{width:144px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none}.ring div{background:var(--surface);border-radius:50%;display:grid;place-content:center;width:74%;height:74%;text-align:center;font-size:22px}.legend{display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:space-evenly;min-height:171px}.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.link{color:var(--accent);font-weight:600;background:none;border:0;padding:4px}.dark .link{color:#68deca}.badge{padding:5px 10px}td{vertical-align:middle;padding:13px 9px}tbody tr:hover{background:var(--surface-2)}th{font-size:11px;padding:11px 9px}.num{white-space:nowrap}.actions{white-space:normal;min-width:155px}.actions .btn{margin:2px}form .actions{min-width:40px}button:disabled{opacity:.5;cursor:default}input:focus,select:focus,textarea:focus{outline:2px solid #28af9970}.modal{width:min(940px,100%)}.modal form{overflow:auto}.modal table{min-width:590px}#menu{display:none}#prefs .btn{margin:5px}small{display:block;margin-top:4px;color:var(--muted)}#tools{display:none}
+@media(max-width:1160px){.charts{grid-template-columns:1fr 1fr}.ring{width:110px}.card{padding:14px}.grid-4{gap:8px}}
+@media screen and (max-width:1000px){aside{display:none;position:fixed;z-index:50;box-shadow:0 0 0 100vw #081b3166}body.menu aside{display:flex}#menu{display:flex}}
+@media(max-width:760px){.grid-4{grid-template-columns:1fr 1fr}.grid-2{grid-template-columns:1fr}header{gap:6px;padding:9px 3%}header .btn{padding:8px;font-size:12px}.search-box{min-width:100px}#btnQuickNewInvoice{margin-left:auto}.page-header{gap:6px}main{padding-top:16px}.kpi-label{font-size:12px}.tile{padding:4px}.filters select{max-width:43%}.actions{min-width:100px}.modal-backdrop{padding:6px}.modal table{min-width:525px}.modal .form-row{grid-template-columns:1fr 1fr}.form-row>*{min-width:0}}
+@media screen and (max-width:650px){
+:is(#overview,#invoicesTableWrap,#expensesTableWrap) table,:is(#overview,#invoicesTableWrap,#expensesTableWrap) tbody{display:block}
+:is(#overview,#invoicesTableWrap,#expensesTableWrap) thead{display:none}
+:is(#overview,#invoicesTableWrap,#expensesTableWrap) tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;border-top:1px solid var(--border);padding:12px 0}
+:is(#overview,#invoicesTableWrap,#expensesTableWrap) td{display:block;padding:2px;border:0;overflow-wrap:anywhere;max-width:100%}
+:is(#overview,#invoicesTableWrap,#expensesTableWrap) td.num{margin-left:auto;font-weight:bold}
+:is(#overview,#invoicesTableWrap,#expensesTableWrap) td.actions{width:100%;text-align:left}
+#overview td:nth-child(2){flex:1;min-width:42%}
+#overview td:nth-child(3){width:100%;color:var(--muted);font-size:12px}
+}
+#fcontrols #review{margin-left:auto}.money{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.plus{color:#088474}.minus{color:#bf4e3b}.dark .minus{color:#ff9985}.dark .plus{color:#58dcc0}
+#fbody .grid-4{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}#fbody .kpi-val{font-size:clamp(17px,1.6vw,25px)}#fbody .card{padding:16px}#fbody .hero .kpi-label{color:white}#fbody td{padding:11px 7px}#fbody tbody tr[data-v]{cursor:pointer}#fbody tbody tr[data-v]:hover{background:#12ab9512}.description{min-width:180px;max-width:385px;overflow-wrap:anywhere;line-height:1.45}.ftotal{font-weight:bold;background:var(--surface-2)}.fbar{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin:12px 0}.fbar span{border-left:3px solid #34b79e;padding-left:9px}#fbody details{font-size:13px;line-height:1.6}#fbody summary{cursor:pointer;font-weight:bold}#fbody p{line-height:1.55}#fbody .link{font-size:14px}
+body.fleetView header :is(#btnQuickNewExpense,#btnQuickNewInvoice,#currencySelect){display:none}
+@media(max-width:1150px){#fbody .grid-4{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:660px){#fbody .grid-4{grid-template-columns:repeat(2,1fr)}#fbody .hero{grid-column:span 2}#fbody .card{padding:11px}#fbody table,#fbody tbody{display:block}#fbody thead,#fbody tfoot{display:none}#fbody tbody tr{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border);padding:9px 0}#fbody td{display:block;padding:5px;text-align:left;border:0}#fbody td[data-label]:before{display:block;content:attr(data-label);font-size:11px;color:var(--muted)}#fbody .description{grid-column:span 2}}
+@media print{body.fleetView{color-scheme:light;--text:#111;--muted:#444;--bg:white;--surface:white;--surface-2:white;--border:#ccc}#fbody .card{break-inside:auto;overflow:visible;padding:5px}#fbody tr{break-inside:avoid}#fbody table,#fbody th,#fbody small{font-size:9px}#fbody .description{min-width:120px}#fbody .grid-4{grid-template-columns:repeat(5,1fr)}#fbody .hero,#fbody .hero .kpi-label{color:black;background:white}#fbody .kpi-val{font-size:14px}#fbody button.link{color:black}#fbody .no-print{display:none!important}@page{size:landscape;margin:10mm}}
+</style></head><body><aside>
+  <div class="brand">
+    <span class="logo"></span>Ledgerway</div>
+  <div class="nav-group">
+    <div class="nav-label">Overview</div>
+    <button class="nav-btn active" data-page="fleet">Vehicle ledgers</button><button class="nav-btn" data-page="dashboard">Books dashboard</button>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Sales &amp; Purchases</div>
+    <button class="nav-btn" data-page="invoices">Invoices</button>
+    <button class="nav-btn" data-page="expenses">Expenses &amp; Bills</button>
+    <button class="nav-btn" data-page="customers">Customers</button>
+    <button class="nav-btn" data-page="vendors">Vendors</button>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Accounting</div>
+    <button class="nav-btn" data-page="banking">Banking</button>
+    <button class="nav-btn" data-page="accounts">Chart of Accounts</button>
+    <button class="nav-btn" data-page="journal">Journal Entries</button>
+    <button class="nav-btn" data-page="ledger">General Ledger</button>
+    <button class="nav-btn" data-page="reports">Reports</button>
+  </div>
+  <div class="sidebar-footer"><button class="btn" id="settings" onclick="preferences()">Settings &amp; backup</button>
+    <button class="btn btn-sm" id="btnPrintCurrentPage">Print Current View</button>
+    <button class="btn btn-sm" id="btnThemeToggle">Toggle Dark Mode</button>
+    <div id="tools"><button class="btn btn-sm" id="btnExportJson">Backup JSON</button>
+    <label class="btn btn-sm" style="margin:0; justify-content:center;">
+      Restore JSON <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
+    </label>
+    <button class="btn btn-sm btn-danger" id="btnResetDemo">Reset Demo Data</button></div>
+  </div>
+</aside>
+
+<div class="main-wrap">
+  <header><button id="menu" aria-label="Menu" onclick="document.body.classList.add('menu')">☰</button>
+    <input type="text" class="search-box" id="globalSearch" placeholder="Search records, trips, vehicles…" />
+    <button id="undo" onclick="undoChange()">Undo</button><select title="Display currency only. No exchange conversion." id="currencySelect" style="width:auto;">
+      <option value="USD">$ USD</option>
+      <option value="EUR">€ EUR</option>
+      <option value="GBP">£ GBP</option>
+      <option value="QAR">QAR</option>
+      <option value="AED">AED</option>
+    </select>
+    <button class="btn btn-primary btn-sm" id="btnQuickNewInvoice">+ New Invoice</button>
+    <button class="btn btn-sm" id="btnQuickNewExpense">+ New Expense</button>
+  </header>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-fleet">
+<div class="page-header"><div><h1>Vehicle ledgers</h1><div id="fleetSub" class="muted"></div></div>
+<div class="filters no-print" style="margin:0"><button class="btn" onclick="fleetCSV()">Export CSV</button><button class="btn" onclick="window.print()">Print / PDF</button><button class="btn btn-primary" onclick="entryForm()">+ Add entry</button></div></div>
+<div class="filters no-print" id="fcontrols"><select id="fmonth" aria-label="Ledger month"></select><select id="scope" aria-label="Vehicle group"><option value="Fleet">Listed fleet</option><option value="Review">Unlisted vehicles</option><option value="Outside">Outside trips</option><option value="All">All records</option></select><select id="fv" aria-label="Vehicle number"></select><button class="link" onclick="clearFleet()">Show summary</button><button class="btn" id="review" onclick="reviewImport()">Import notes</button></div>
+<div id="fbody"></div><datalist id="numbers"></datalist></section>
+<section class="page" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <h1>Dashboard</h1>
+          <div class="muted"><span id="business"></span></div></div><button class="btn" onclick="preferences()" id="profile">Company settings</button></div>
+<div id="filterSlot"></div><div class="grid-4" id="dashKpis"></div><div id="overview"></div></section>
+<!-- INVOICES -->
+    <section class="page" id="page-invoices">
+      <div class="page-header">
+        <div>
+          <h1>Invoices</h1>
+          <div class="muted">Create, edit, print, record payments, or delete invoices</div>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" onclick="exportCsv('invoices')">Export CSV</button>
+          <button class="btn" onclick="printAllInvoices()">Print shown invoices</button>
+          <button class="btn btn-primary" id="btnOpenNewInvoice">+ Create Invoice</button>
+        </div>
+      </div>
+      <div class="card">
+        <div id="invoicesTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- EXPENSES -->
+    <section class="page" id="page-expenses">
+      <div class="page-header">
+        <div>
+          <h1>Expenses &amp; Bills</h1>
+          <div class="muted">Record, edit, print, pay, or delete expenses &amp; bills</div>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" onclick="exportCsv('expenses')">Export CSV</button>
+          <button class="btn" onclick="printSection('page-expenses')">Print shown expenses</button>
+          <button class="btn btn-primary" id="btnOpenNewExpense">+ Record Expense / Bill</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="no-print split"><label><input type="checkbox" style="width:auto" onchange="document.querySelectorAll('.pick').forEach(b=>b.checked=this.checked)" id="pickAll"> Select all shown</label><button class="btn" onclick="editGroup()">Edit selected</button></div><div id="expensesTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section class="page" id="page-customers">
+      <div class="page-header">
+        <div>
+          <h1>Customers</h1>
+          <div class="muted">Manage customers, balances, statements, and deletions</div>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px;">
+          <button class="btn" onclick="printSection('page-customers')">Print Customers</button>
+          <button class="btn btn-primary" id="btnAddCustomer">+ Add Customer</button>
+        </div>
+      </div>
+      <div class="card" id="customersTableWrap"></div>
+    </section>
+
+    <!-- VENDORS -->
+    <section class="page" id="page-vendors">
+      <div class="page-header">
+        <div>
+          <h1>Vendors</h1>
+          <div class="muted">Manage suppliers, bills, statements, and deletions</div>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px;">
+          <button class="btn" onclick="printSection('page-vendors')">Print Vendors</button>
+          <button class="btn btn-primary" id="btnAddVendor">+ Add Vendor</button>
+        </div>
+      </div>
+      <div class="card" id="vendorsTableWrap"></div>
+    </section>
+
+    <!-- BANKING -->
+    <section class="page" id="page-banking">
+      <div class="page-header">
+        <div>
+          <h1>Bankingonciliation</h1>
+          <div class="muted">Check bank balances and verify statement difference is 0.00</div>
+        </div>
+        <button class="btn no-print" onclick="printSection('page-banking')">Print Banking</button>
+      </div>
+      <div class="card">
+        <div class="form-row">
+          <div>
+            <label>Bank Account</label>
+            <select id="recAccountSelect"></select>
+          </div>
+          <div>
+            <label>Statement Ending Balance</label>
+            <input type="number" step="0.01" id="recStatementBalance" value="0" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button class="btn btn-primary" id="btnRunRec">Check Difference</button>
+          </div>
+        </div>
+        <div id="recResult" class="muted"></div>
+      </div>
+      <div class="card" id="bankAccountsTableWrap"></div>
+    </section>
+
+    <!-- CHART OF ACCOUNTS -->
+    <section class="page" id="page-accounts">
+      <div class="page-header">
+        <div>
+          <h1>Chart of Accounts</h1>
+          <div class="muted">Add, edit, or delete accounts</div>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px;">
+          <button class="btn" onclick="printSection('page-accounts')">Print Accounts</button>
+          <button class="btn btn-primary" id="btnAddAccount">+ Add Account</button>
+        </div>
+      </div>
+      <div class="card" id="accountsTableWrap"></div>
+    </section>
+
+    <!-- JOURNAL ENTRIES -->
+    <section class="page" id="page-journal">
+      <div class="page-header">
+        <div>
+          <h1>Journal Entries</h1>
+          <div class="muted">Balanced double-entry postings (edit, print, or delete)</div>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px;">
+          <button class="btn" onclick="printSection('page-journal')">Print Journal</button>
+          <button class="btn btn-primary" id="btnOpenJournalModal">+ New Journal Entry</button>
+        </div>
+      </div>
+      <div class="card" id="journalTableWrap"></div>
+    </section>
+
+    <!-- GENERAL LEDGER -->
+    <section class="page" id="page-ledger">
+      <div class="page-header">
+        <div>
+          <h1>General Ledger</h1>
+          <div class="muted">Running debit/credit balances by account</div>
+        </div>
+        <button class="btn no-print" onclick="printSection('page-ledger')">Print Ledger</button>
+      </div>
+      <div class="card" id="ledgerWrap"></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="page" id="page-reports">
+      <div class="page-header">
+        <div>
+          <h1>Financial Reports</h1>
+          <div class="muted">Trial Balance, Profit &amp; Loss, and Balance Sheet</div>
+        </div>
+        <button class="btn btn-primary no-print" onclick="printSection('page-reports')">Print All Reports</button>
+      </div>
+      <div class="grid-2">
+        <div class="card" id="pnlCard"></div>
+        <div class="card" id="bsCard"></div>
+      </div>
+      <div class="card" id="tbCard"></div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalBox">
+    <div class="modal-header">
+      <h2 id="modalTitle" style="margin:0;">Modal</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-sm" id="modalPrintBtn" style="display:none;">Print</button>
+        <button class="btn btn-sm" id="modalCloseBtn">Close</button>
+      </div>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "alrifaq_fleet_sep26_v1";
+
+const DEFAULT_ACCOUNTS = [
+  { id: "acc-1000", code: "1000", name: "Checking Account", type: "Asset", normal: "Debit" },
+  { id: "acc-1100", code: "1100", name: "Accounts Receivable", type: "Asset", normal: "Debit" },
+  { id: "acc-2000", code: "2000", name: "Accounts Payable", type: "Liability", normal: "Credit" },
+  { id: "acc-3000", code: "3000", name: "Owner Equity", type: "Equity", normal: "Credit" },
+  { id: "acc-4000", code: "4000", name: "Sales Revenue", type: "Revenue", normal: "Credit" },
+  { id: "acc-5100", code: "5100", name: "Office & Software", type: "Expense", normal: "Debit" },
+  { id: "acc-5200", code: "5200", name: "Utilities & Rent", type: "Expense", normal: "Debit" }
+];
+
+function createDefaultState() {
+  return {
+    currency: "QAR", demo:true,
+    dark: false,
+    accounts: JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)),
+    customers: [
+      { id: "cus-1", name: "Acme Studio", email: "billing@acmestudio.example", phone: "+1-555-0140" },
+      { id: "cus-2", name: "Northwind Retail", email: "ap@northwind.example", phone: "+1-555-0192" }
+    ],
+    vendors: [
+      { id: "vnd-1", name: "CloudHost Inc.", email: "invoices@cloudhost.example", phone: "+1-555-0111" },
+      { id: "vnd-2", name: "Metro Office Supply", email: "sales@metrooffice.example", phone: "+1-555-0177" }
+    ],
+    invoices: [
+      {
+        id: "inv-1",
+        number: "INV-1001",
+        customerId: "cus-1",
+        date: "2026-12-01",
+        dueDate: "2026-12-31",
+        status: "Open",
+        notes: "Website maintenance & bookkeeping setup",
+        lines: [
+          { desc: "Monthly Retainer", qty: 1, rate: 1200 },
+          { desc: "Setup Fee", qty: 1, rate: 300 }
+        ],
+        journalId: "je-inv-1"
+      }
+    ],
+    expenses: [
+      {
+        id: "exp-1",
+        ref: "EXP-2001",
+        vendorId: "vnd-1",
+        date: "2026-12-03",
+        categoryAccountId: "acc-5100",
+        paymentAccountId: "acc-1000",
+        status: "Paid",
+        memo: "Annual domain & hosting",
+        amount: 240,
+        journalId: "je-exp-1"
+      }
+    ],
+    journals: [
+      {
+        id: "je-open",
+        date: "2026-12-01",
+        memo: "Opening Equity Balance",
+        lines: [
+          { accountId: "acc-1000", debit: 10000, credit: 0 },
+          { accountId: "acc-3000", debit: 0, credit: 10000 }
+        ]
+      },
+      {
+        id: "je-inv-1",
+        date: "2026-12-01",
+        memo: "Invoice INV-1001 - Acme Studio",
+        sourceType: "invoice",
+        sourceId: "inv-1",
+        lines: [
+          { accountId: "acc-1100", debit: 1500, credit: 0 },
+          { accountId: "acc-4000", debit: 0, credit: 1500 }
+        ]
+      },
+      {
+        id: "je-exp-1",
+        date: "2026-12-03",
+        memo: "Expense EXP-2001 - CloudHost Inc.",
+        sourceType: "expense",
+        sourceId: "exp-1",
+        lines: [
+          { accountId: "acc-5100", debit: 240, credit: 0 },
+          { accountId: "acc-1000", debit: 0, credit: 240 }
+        ]
+      }
+    ]
+  };
+}
+
+const roster={"57456": "Fleet", "57459": "Fleet", "254227": "Fleet", "216145": "Fleet", "47229": "Fleet", "243669": "Fleet", "307321": "Fleet", "57477": "Fleet", "218204": "Fleet", "338645": "Fleet", "243667": "Fleet", "254271": "Partner Truck", "254228": "Partner Truck", "254321": "Partner Truck", "300053": "Fleet", "57068": "Fleet", "65102": "Partner Truck", "171780": "Partner Truck"},seedRows=[{"id": "sep-0-4", "date": "2026-09-03", "v": "57477", "type": "Exit", "source": "Exit_Trip · 4", "note": "", "income": 1900, "driverCost": 1900, "maintenance": 0, "payroll": 0, "driver": "GURWINDER SINGH", "route": "GHALA OMAN", "party": "AL RIFAQ", "ref": "3970520-1", "status": "RECEIVED "}, {"id": "sep-0-5", "date": "2026-09-03", "v": "254321", "type": "Exit", "source": "Exit_Trip · 5", "note": "", "income": 3200, "driverCost": 1900, "maintenance": 0, "payroll": 0, "driver": "GURNAM SINGH", "route": "GHALA OMAN", "party": "AL RIFAQ", "ref": "3970521-1", "status": "RECEIVED "}, {"id": "sep-0-6", "date": "2026-09-03", "v": "254271", "type": "Exit", "source": "Exit_Trip · 6", "note": "", "income": 3200, "driverCost": 1900, "maintenance": 0, "payroll": 0, "driver": "SAHIB SINGH", "route": "GHALA OMAN", "party": "AL RIFAQ", "ref": "3970522-1", "status": "RECEIVED "}, {"id": "sep-0-7", "date": "2026-09-03", "v": "243667", "type": "Exit", "source": "Exit_Trip · 7", "note": "", "income": 1900, "driverCost": 1900, "maintenance": 0, "payroll": 0, "driver": "MUKHTAR ABDALLAH ", "route": "GHALA OMAN", "party": "AL RIFAQ", "ref": "3970525-1", "status": "RECEIVED "}, {"id": "sep-0-8", "date": "2026-09-03", "v": "65102", "type": "Exit", "source": "Exit_Trip · 8", "note": "", "income": 3200, "driverCost": 1900, "maintenance": 0, "payroll": 0, "driver": "ABDINOOR BANDOW ", "route": "GHALA OMAN", "party": "AL RIFAQ", "ref": "3970526-1", "status": "RECEIVED "}, {"id": "sep-0-9", "date": "2026-09-07", "v": "171780", "type": "Exit", "source": "Exit_Trip · 9", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "RIYAAS KERALA", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3971721", "status": "RECEIVED "}, {"id": "sep-0-10", "date": "2026-09-07", "v": "57459", "type": "Exit", "source": "Exit_Trip · 10", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "ALI KERALA", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3971721", "status": "RECEIVED "}, {"id": "sep-0-11", "date": "2026-09-07", "v": "243669", "type": "Exit", "source": "Exit_Trip · 11", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "HARINDER SINGH", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3971722", "status": "RECEIVED "}, {"id": "sep-0-12", "date": "2026-09-07", "v": "307321", "type": "Exit", "source": "Exit_Trip · 12", "note": "", "income": 1480, "driverCost": 1480, "maintenance": 0, "payroll": 0, "driver": "MUHAMMAD FEISAL", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3971722", "status": "RECEIVED "}, {"id": "sep-0-13", "date": "2026-09-08", "v": "216145", "type": "Exit", "source": "Exit_Trip · 13", "note": "", "income": 1480, "driverCost": 1480, "maintenance": 0, "payroll": 0, "driver": "CALI CANJEEX ", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3971717", "status": "RECEIVED "}, {"id": "sep-0-14", "date": "2026-09-10", "v": "47229", "type": "Exit", "source": "Exit_Trip · 14", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "SHEIKH CUMAR JIBRIL", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3971853", "status": "RECEIVED "}, {"id": "sep-0-15", "date": "2026-09-10", "v": "254321", "type": "Exit", "source": "Exit_Trip · 15", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "GURNAM SINGH", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3971850", "status": "RECEIVED "}, {"id": "sep-0-16", "date": "2026-09-10", "v": "254271", "type": "Exit", "source": "Exit_Trip · 16", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "SAHIB SINGH", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972036", "status": "RECEIVED "}, {"id": "sep-0-17", "date": "2026-09-10", "v": "57477", "type": "Exit", "source": "Exit_Trip · 17", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "GURWINDER SINGH", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972036", "status": "RECEIVED "}, {"id": "sep-0-18", "date": "2026-09-10", "v": "243667", "type": "Exit", "source": "Exit_Trip · 18", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "MUKHTAR ABDALLAH ", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972037", "status": "RECEIVED "}, {"id": "sep-0-19", "date": "2026-09-10", "v": "65102", "type": "Exit", "source": "Exit_Trip · 19", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "ABDINOOR BANDOW ", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972037", "status": "RECEIVED "}, {"id": "sep-0-20", "date": "2026-09-12", "v": "254227", "type": "Exit", "source": "Exit_Trip · 20", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "MOHAMED OSMAN BIDIXEY", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972185", "status": "RECEIVED "}, {"id": "sep-0-21", "date": "2026-09-12", "v": "254228", "type": "Exit", "source": "Exit_Trip · 21", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "HASSEN KEYNAN", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972185", "status": "RECEIVED "}, {"id": "sep-0-22", "date": "2026-09-12", "v": "338645", "type": "Exit", "source": "Exit_Trip · 22", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "GUREEY MOHAMED AHMED", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972186", "status": "RECEIVED "}, {"id": "sep-0-23", "date": "2026-09-12", "v": "57456", "type": "Exit", "source": "Exit_Trip · 23", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "ABDULRASHID SANJO", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972186", "status": "RECEIVED "}, {"id": "sep-0-24", "date": "2026-09-12", "v": "218204", "type": "Exit", "source": "Exit_Trip · 24", "note": "", "income": 1480, "driverCost": 1480, "maintenance": 0, "payroll": 0, "driver": "ANSHUR NOOR", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972187", "status": "RECEIVED "}, {"id": "sep-0-25", "date": "2026-09-12", "v": "57068", "type": "Exit", "source": "Exit_Trip · 25", "note": "", "income": 1480, "driverCost": 1480, "maintenance": 0, "payroll": 0, "driver": "FEISAL KERALA", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972187", "status": "RECEIVED "}, {"id": "sep-0-26", "date": "2026-09-12", "v": "307321", "type": "Exit", "source": "Exit_Trip · 26", "note": "", "income": 1480, "driverCost": 1480, "maintenance": 0, "payroll": 0, "driver": "MUHAMMAD FEISAL", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972188", "status": "RECEIVED "}, {"id": "sep-0-27", "date": "2026-09-12", "v": "243669", "type": "Exit", "source": "Exit_Trip · 27", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "HARINDER SINGH", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972188", "status": "RECEIVED "}, {"id": "sep-0-28", "date": "2026-09-12", "v": "171780", "type": "Exit", "source": "Exit_Trip · 28", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "RIYAAS KERALA", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972190", "status": "RECEIVED "}, {"id": "sep-0-29", "date": "2026-09-12", "v": "57459", "type": "Exit", "source": "Exit_Trip · 29", "note": "", "income": 1380, "driverCost": 1350, "maintenance": 0, "payroll": 0, "driver": "ALI KERALA", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972190", "status": "RECEIVED "}, {"id": "sep-0-30", "date": "2026-09-14", "v": "57477", "type": "Exit", "source": "Exit_Trip · 30", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "GURWINDER SINGH ", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972200", "status": "RECEIVED "}, {"id": "sep-0-31", "date": "2026-09-14", "v": "254271", "type": "Exit", "source": "Exit_Trip · 31", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "SAHIB SINGH", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972200", "status": "RECEIVED "}, {"id": "sep-0-32", "date": "2026-09-14", "v": "254321", "type": "Exit", "source": "Exit_Trip · 32", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "GURNAM SINGH ", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3973397", "status": "RECEIVED "}, {"id": "sep-0-33", "date": "2026-09-14", "v": "243667", "type": "Exit", "source": "Exit_Trip · 33", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "MUKHTAR ABDALLAH ", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972201", "status": "RECEIVED "}, {"id": "sep-0-34", "date": "2026-09-14", "v": "65102", "type": "Exit", "source": "Exit_Trip · 34", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "ABDINOOR BANDOW", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3972201", "status": "RECEIVED "}, {"id": "sep-0-35", "date": "2026-09-14", "v": "216145", "type": "Exit", "source": "Exit_Trip · 35", "note": "", "income": 1480, "driverCost": 1480, "maintenance": 0, "payroll": 0, "driver": "CALI CANJEEX ", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3973398", "status": "RECEIVED "}, {"id": "sep-0-36", "date": "2026-09-16", "v": "171780", "type": "Exit", "source": "Exit_Trip · 36", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "RIYAAS KERALA", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3973393", "status": "RECEIVED "}, {"id": "sep-0-37", "date": "2026-09-16", "v": "57068", "type": "Exit", "source": "Exit_Trip · 37", "note": "", "income": 1480, "driverCost": 1480, "maintenance": 0, "payroll": 0, "driver": "FEISAL KERALA", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3973393", "status": "RECEIVED "}, {"id": "sep-0-38", "date": "2026-09-16", "v": "57459", "type": "Exit", "source": "Exit_Trip · 38", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "ANSHUR NOOR", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3973394", "status": "RECEIVED "}, {"id": "sep-0-39", "date": "2026-09-16", "v": "338645", "type": "Exit", "source": "Exit_Trip · 39", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "GUREEY MOHAMED AHMED", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3973394", "status": "RECEIVED "}, {"id": "sep-0-40", "date": "2026-09-16", "v": "57456", "type": "Exit", "source": "Exit_Trip · 40", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "ABDULRASHID SANJO", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3973978", "status": "RECEIVED "}, {"id": "sep-0-41", "date": "2026-09-16", "v": "218204", "type": "Exit", "source": "Exit_Trip · 41", "note": "", "income": 1480, "driverCost": 1480, "maintenance": 0, "payroll": 0, "driver": "ALI KERALA", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3973979", "status": "RECEIVED "}, {"id": "sep-0-42", "date": "2026-09-16", "v": "307321", "type": "Exit", "source": "Exit_Trip · 42", "note": "", "income": 1480, "driverCost": 1480, "maintenance": 0, "payroll": 0, "driver": "MUHAMMAD FEISAL", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3973395", "status": "RECEIVED "}, {"id": "sep-0-43", "date": "2026-09-16", "v": "243669", "type": "Exit", "source": "Exit_Trip · 43", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "HARINDER SINGH", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3973395", "status": "RECEIVED "}, {"id": "sep-0-44", "date": "2026-09-16", "v": "254227", "type": "Exit", "source": "Exit_Trip · 44", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "MOHAMED OSMAN BIDIXEY", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3973396", "status": "RECEIVED "}, {"id": "sep-0-45", "date": "2026-09-16", "v": "254228", "type": "Exit", "source": "Exit_Trip · 45", "note": "", "income": 2730, "driverCost": 1350, "maintenance": 0, "payroll": 0, "driver": "HASSEN KEYNAN", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3973396", "status": "RECEIVED "}, {"id": "sep-0-46", "date": "2026-09-19", "v": "57477", "type": "Exit", "source": "Exit_Trip · 46", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "GURWINDER SINGH", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3973982", "status": "RECEIVED "}, {"id": "sep-0-47", "date": "2026-09-19", "v": "254321", "type": "Exit", "source": "Exit_Trip · 47", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "GURNAM SINGH", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3973982", "status": "RECEIVED "}, {"id": "sep-0-48", "date": "2026-09-19", "v": "243667", "type": "Exit", "source": "Exit_Trip · 48", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "MUKHTAR ABDALLAH ", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3973983", "status": "RECEIVED "}, {"id": "sep-0-49", "date": "2026-09-19", "v": "65102", "type": "Exit", "source": "Exit_Trip · 49", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "ABDINOOR BANDOW", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3973983", "status": "RECEIVED "}, {"id": "sep-0-50", "date": "2026-09-19", "v": "216145", "type": "Exit", "source": "Exit_Trip · 50", "note": "", "income": 1480, "driverCost": 1480, "maintenance": 0, "payroll": 0, "driver": "CALI CANJEEX ", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3975245", "status": "RECEIVED "}, {"id": "sep-0-51", "date": "2026-09-19", "v": "254271", "type": "Exit", "source": "Exit_Trip · 51", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "SAHIB SINGH", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3975246", "status": "RECEIVED "}, {"id": "sep-0-52", "date": "2026-09-20", "v": "57459", "type": "Exit", "source": "Exit_Trip · 52", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "ANSHUR NOOR", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3975248", "status": "RECEIVED "}, {"id": "sep-0-53", "date": "2026-09-20", "v": "254227", "type": "Exit", "source": "Exit_Trip · 53", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "MOHAMED OSMAN BIDIXEY", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3975249", "status": "RECEIVED "}, {"id": "sep-0-54", "date": "2026-09-20", "v": "254228", "type": "Exit", "source": "Exit_Trip · 54", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "HASSEN KEYNAN", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3975249", "status": "RECEIVED "}, {"id": "sep-0-55", "date": "2026-09-20", "v": "57456", "type": "Exit", "source": "Exit_Trip · 55", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "ABDULRASHID SANJO", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3975250", "status": "RECEIVED "}, {"id": "sep-0-56", "date": "2026-09-20", "v": "338645", "type": "Exit", "source": "Exit_Trip · 56", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "GUREEY MOHAMED AHMED", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3975250", "status": "RECEIVED "}, {"id": "sep-0-57", "date": "2026-09-24", "v": "57477", "type": "Exit", "source": "Exit_Trip · 57", "note": "", "income": 1380, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "GURVINDER SINGH", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3976320", "status": "RECEIVED "}, {"id": "sep-0-58", "date": "2026-09-24", "v": "254721", "type": "Exit", "source": "Exit_Trip · 58", "note": "", "income": 2730, "driverCost": 1380, "maintenance": 0, "payroll": 0, "driver": "SAHIB SINGH", "route": "DUBAI", "party": "AL RIFAQ", "ref": "3976320", "status": "RECEIVED "}, {"id": "sep-0-59", "date": "2026-09-07", "v": "254228", "type": "Exit", "source": "Exit_Trip · 59", "note": "", "income": 1600, "driverCost": 950, "maintenance": 0, "payroll": 0, "driver": "HASSEN KEYNAN", "route": "DAMMAM", "party": "AL RIFAQ", "ref": "Bandow", "status": "RECEIVED"}, {"id": "sep-0-60", "date": "2026-09-27", "v": "254228", "type": "Exit", "source": "Exit_Trip · 60", "note": "", "income": 1600, "driverCost": 750, "maintenance": 0, "payroll": 0, "driver": "HASSEN KEYNAN", "route": "DAMMAM", "party": "AL RIFAQ", "ref": "Bandow", "status": "RECEIVED"}, {"id": "sep-1-3", "date": "2026-09-22", "v": "171780", "type": "Backload", "source": "Backload_Trip · 3", "note": "", "income": 2000, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "RIYAAS KERALA", "route": "JEBEL ALI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-1-4", "date": "2026-09-22", "v": "57068", "type": "Backload", "source": "Backload_Trip · 4", "note": "", "income": 2000, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "FEISAL KERALA", "route": "JEBEL ALI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-1-5", "date": "2026-09-22", "v": "218204", "type": "Backload", "source": "Backload_Trip · 5", "note": "", "income": 2000, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "ALI KERALA", "route": "JEBEL ALI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-1-6", "date": "2026-09-22", "v": "307321", "type": "Backload", "source": "Backload_Trip · 6", "note": "", "income": 2000, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "MUHAMMAD FEISAL", "route": "JEBEL ALI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-1-7", "date": "2026-09-22", "v": "243669", "type": "Backload", "source": "Backload_Trip · 7", "note": "", "income": 2000, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "HARINDER SINGH", "route": "JEBEL ALI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-1-8", "date": "2026-09-22", "v": "57477", "type": "Backload", "source": "Backload_Trip · 8", "note": "", "income": 2300, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "GURWINDER SINGH", "route": "ABU DHABI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-1-9", "date": "2026-09-22", "v": "254321", "type": "Backload", "source": "Backload_Trip · 9", "note": "", "income": 2000, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "GURNAM SINGH", "route": "JEBEL ALI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-1-10", "date": "2026-09-22", "v": "243667", "type": "Backload", "source": "Backload_Trip · 10", "note": "", "income": 2000, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "MUKHTAR ABDALLAH ", "route": "JEBEL ALI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-1-11", "date": "2026-09-22", "v": "65102", "type": "Backload", "source": "Backload_Trip · 11", "note": "", "income": 2000, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "ABDINOOR BANDOW", "route": "JEBEL ALI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-1-12", "date": "2026-09-23", "v": "57459", "type": "Backload", "source": "Backload_Trip · 12", "note": "", "income": 2000, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "ANSHUR NOOR", "route": "JEBEL ALI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-1-13", "date": "2026-09-23", "v": "338645", "type": "Backload", "source": "Backload_Trip · 13", "note": "", "income": 2000, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "GUREEY MOHAMED AHMED", "route": "JEBEL ALI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-1-14", "date": "2026-09-23", "v": "216145", "type": "Backload", "source": "Backload_Trip · 14", "note": "", "income": 2000, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "CALI CANJEEX ", "route": "JEBEL ALI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-1-15", "date": "2026-09-23", "v": "254227", "type": "Backload", "source": "Backload_Trip · 15", "note": "", "income": 2000, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "MOHAMED OSMAN BIDIXEY", "route": "JEBEL ALI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-1-16", "date": "2026-09-23", "v": "254228", "type": "Backload", "source": "Backload_Trip · 16", "note": "", "income": 2000, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "HASSEN KEYNAN", "route": "JEBEL ALI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-1-17", "date": "2026-09-23", "v": "57477", "type": "Backload", "source": "Backload_Trip · 17", "note": "", "income": 2000, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "GURWINDER SINGH", "route": "JEBEL ALI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-2-4", "date": "2026-09-22", "v": "254271", "type": "Outside", "source": "Outside-Truck · 4", "note": "", "income": 2300, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "SAHIB SINGH", "route": "ABU DHABI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-2-5", "date": "2026-09-26", "v": "254271", "type": "Outside", "source": "Outside-Truck · 5", "note": "", "income": 2000, "driverCost": 450, "maintenance": 0, "payroll": 0, "driver": "SAHIB SINGH", "route": "JEBEL ALI", "party": "BUUFIS", "ref": "", "status": ""}, {"id": "sep-3-4", "date": "2026-09-24", "v": "57068", "type": "Maintenance", "source": "Expense-Maintenance · 4", "note": "", "income": 0, "driverCost": 0, "maintenance": 370, "payroll": 0, "category": "Garage_Maintenance", "details": "Tier 02, Mud Guard", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-5", "date": "2026-09-29", "v": "254321", "type": "Maintenance", "source": "Expense-Maintenance · 5", "note": "", "income": 0, "driverCost": 0, "maintenance": 2396, "payroll": 0, "category": "Garage_Maintenance", "details": "Oil Changer Assy, Dirko, Oil Filter, Dibel Filter, Etc", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-6", "date": "2026-09-29", "v": "57477", "type": "Maintenance", "source": "Expense-Maintenance · 6", "note": "", "income": 0, "driverCost": 0, "maintenance": 413, "payroll": 0, "category": "Garage_Maintenance", "details": "Brake Paid Frank Pipe, Brake Pad MB4, 3 channel Light, Etc", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-7", "date": "2026-09-17", "v": "216145", "type": "Maintenance", "source": "Expense-Maintenance · 7", "note": "", "income": 0, "driverCost": 0, "maintenance": 90, "payroll": 0, "category": "Garage_Maintenance", "details": "Shaft Bolt Man, Caliber Bush", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-8", "date": "2026-09-16", "v": "218204", "type": "Maintenance", "source": "Expense-Maintenance · 8", "note": "", "income": 0, "driverCost": 0, "maintenance": 1041, "payroll": 0, "category": "Garage_Maintenance", "details": "Window Winder With Motor, Wd-40, Cabin Fan, Double Filments, Medium Bulb, Window Winder, Etc", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-9", "date": "2026-09-05", "v": "57068", "type": "Maintenance", "source": "Expense-Maintenance · 9", "note": "", "income": 0, "driverCost": 0, "maintenance": 36, "payroll": 0, "category": "Garage_Maintenance", "details": "12mm Orignal Kit, 12mm Elbow", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-10", "date": "2026-09-07", "v": "216145", "type": "Maintenance", "source": "Expense-Maintenance · 10", "note": "", "income": 0, "driverCost": 0, "maintenance": 1020, "payroll": 0, "category": "Garage_Maintenance", "details": "Cabin Shockabscr, Cabin Stabliser Rod Bush, Cabin Rir Bush", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-11", "date": "2026-09-01", "v": "307321", "type": "Maintenance", "source": "Expense-Maintenance · 11", "note": "TR:41132", "income": 0, "driverCost": 0, "maintenance": 101, "payroll": 0, "category": "Garage_Maintenance", "details": "Trailer Booster, Side Mirror, Parking Bulb", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-12", "date": "2026-09-16", "v": "171780", "type": "Maintenance", "source": "Expense-Maintenance · 12", "note": "", "income": 0, "driverCost": 0, "maintenance": 50, "payroll": 0, "category": "Garage_Maintenance", "details": "Trailer Booster", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-13", "date": "2026-09-14", "v": "216145", "type": "Maintenance", "source": "Expense-Maintenance · 13", "note": "", "income": 0, "driverCost": 0, "maintenance": 50, "payroll": 0, "category": "Garage_Maintenance", "details": "Sae-140 Gear Oil", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-14", "date": "2026-09-13", "v": "47229", "type": "Maintenance", "source": "Expense-Maintenance · 14", "note": "TR:44929", "income": 0, "driverCost": 0, "maintenance": 265, "payroll": 0, "category": "Garage_Maintenance", "details": "MB4 Ballaon", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-15", "date": "2026-09-13", "v": "171780", "type": "Maintenance", "source": "Expense-Maintenance · 15", "note": "", "income": 0, "driverCost": 0, "maintenance": 60, "payroll": 0, "category": "Garage_Maintenance", "details": "Trailer Booster, 12mm Pipe", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-16", "date": "2026-09-13", "v": "216145", "type": "Maintenance", "source": "Expense-Maintenance · 16", "note": "", "income": 0, "driverCost": 0, "maintenance": 82, "payroll": 0, "category": "Garage_Maintenance", "details": "Ac Air Filter Ma, Head Light Bulb H7, Medium Bulb", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-17", "date": "2026-09-12", "v": "171780", "type": "Maintenance", "source": "Expense-Maintenance · 17", "note": "TR:21413", "income": 0, "driverCost": 0, "maintenance": 1435, "payroll": 0, "category": "Garage_Maintenance", "details": "Trailer Jack, Sanya Pin, Sanaya Full Kit", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-18", "date": "2026-09-12", "v": "307321", "type": "Maintenance", "source": "Expense-Maintenance · 18", "note": "", "income": 0, "driverCost": 0, "maintenance": 15, "payroll": 0, "category": "Garage_Maintenance", "details": "Wheel Bolt", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-19", "date": "2026-09-21", "v": "300053", "type": "Maintenance", "source": "Expense-Maintenance · 19", "note": "", "income": 0, "driverCost": 0, "maintenance": 1380, "payroll": 0, "category": "Garage_Maintenance", "details": "H200 Battery", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-20", "date": "2026-09-22", "v": "57068", "type": "Maintenance", "source": "Expense-Maintenance · 20", "note": "", "income": 0, "driverCost": 0, "maintenance": 150, "payroll": 0, "category": "Garage_Maintenance", "details": "Baloon Adjuster Rod and Bult Joint", "party": "Doha Track Auto Parts Trading"}, {"id": "sep-3-21", "date": "2026-09-01", "v": "300053", "type": "Maintenance", "source": "Expense-Maintenance · 21", "note": "", "income": 0, "driverCost": 0, "maintenance": 80, "payroll": 0, "category": "Garage_Maintenance", "details": "Tyre Change_04 Pcs", "party": "META_4"}, {"id": "sep-3-22", "date": "2026-09-16", "v": "19516", "type": "Maintenance", "source": "Expense-Maintenance · 22", "note": "Outside Vehicle", "income": 0, "driverCost": 0, "maintenance": 30, "payroll": 0, "category": "Garage_Maintenance", "details": "Trailer Tyre Change", "party": "META_4"}, {"id": "sep-3-23", "date": "2026-09-16", "v": "57068", "type": "Maintenance", "source": "Expense-Maintenance · 23", "note": "", "income": 0, "driverCost": 0, "maintenance": 1700, "payroll": 0, "category": "Garage_Maintenance", "details": "New tyre", "party": "Abu Musa For Service"}, {"id": "sep-3-24", "date": "2026-09-18", "v": "57477", "type": "Maintenance", "source": "Expense-Maintenance · 24", "note": "", "income": 0, "driverCost": 0, "maintenance": 2330, "payroll": 0, "category": "Garage_Maintenance", "details": "New tyre, Tyre Change, Rim", "party": "META_4"}, {"id": "sep-3-25", "date": "2026-09-24", "v": "254271", "type": "Maintenance", "source": "Expense-Maintenance · 25", "note": "", "income": 0, "driverCost": 0, "maintenance": 2080, "payroll": 0, "category": "Garage_Maintenance", "details": "New tyre, Tyre Change", "party": "Abu Musa For Service"}, {"id": "sep-3-26", "date": "2026-09-26", "v": "307321", "type": "Maintenance", "source": "Expense-Maintenance · 26", "note": "", "income": 0, "driverCost": 0, "maintenance": 1980, "payroll": 0, "category": "Garage_Maintenance", "details": "New tyre, Tyre Change", "party": "META_4"}, {"id": "sep-3-27", "date": "2026-09-27", "v": "57068", "type": "Maintenance", "source": "Expense-Maintenance · 27", "note": "", "income": 0, "driverCost": 0, "maintenance": 2140, "payroll": 0, "category": "Garage_Maintenance", "details": "New tyre, Rim", "party": "Abu Musa For Service"}, {"id": "sep-3-28", "date": "2026-09-28", "v": "185323", "type": "Maintenance", "source": "Expense-Maintenance · 28", "note": "", "income": 0, "driverCost": 0, "maintenance": 220, "payroll": 0, "category": "Garage_Maintenance", "details": "New Tyre", "party": "Abu Musa For Service"}, {"id": "sep-3-29", "date": "2026-09-01", "v": "216145", "type": "Maintenance", "source": "Expense-Maintenance · 29", "note": "", "income": 0, "driverCost": 0, "maintenance": 1000, "payroll": 0, "category": "Garage_Maintenance", "details": "New Tyre", "party": "Abu Musa For Service"}, {"id": "sep-3-30", "date": "2026-09-01", "v": "57068", "type": "Maintenance", "source": "Expense-Maintenance · 30", "note": "", "income": 0, "driverCost": 0, "maintenance": 40, "payroll": 0, "category": "Garage_Maintenance", "details": "Tyre Change_1 Pcs", "party": "META_4"}, {"id": "sep-3-31", "date": "2026-09-03", "v": "254271", "type": "Maintenance", "source": "Expense-Maintenance · 31", "note": "", "income": 0, "driverCost": 0, "maintenance": 1700, "payroll": 0, "category": "Garage_Maintenance", "details": "New Tyre", "party": "META_4"}, {"id": "sep-3-32", "date": "2026-09-07", "v": "243669", "type": "Maintenance", "source": "Expense-Maintenance · 32", "note": "", "income": 0, "driverCost": 0, "maintenance": 1880, "payroll": 0, "category": "Garage_Maintenance", "details": "New tyre, Tyre Change", "party": "Abu Musa For Service"}, {"id": "sep-3-33", "date": "2026-08-06", "v": "57068", "type": "Maintenance", "source": "Expense-Maintenance · 33", "note": "", "income": 0, "driverCost": 0, "maintenance": 1700, "payroll": 0, "category": "Garage_Maintenance", "details": "New Tyre", "party": "META_4"}, {"id": "sep-3-34", "date": "2026-09-08", "v": "57459", "type": "Maintenance", "source": "Expense-Maintenance · 34", "note": "", "income": 0, "driverCost": 0, "maintenance": 1700, "payroll": 0, "category": "Garage_Maintenance", "details": "New Tyre", "party": "META_4"}, {"id": "sep-3-35", "date": "2026-09-10", "v": "47229", "type": "Maintenance", "source": "Expense-Maintenance · 35", "note": "", "income": 0, "driverCost": 0, "maintenance": 1700, "payroll": 0, "category": "Garage_Maintenance", "details": "New Tyre", "party": "Abu Musa For Service"}, {"id": "sep-3-36", "date": "2026-09-14", "v": "293667", "type": "Maintenance", "source": "Expense-Maintenance · 36", "note": "", "income": 0, "driverCost": 0, "maintenance": 80, "payroll": 0, "category": "Garage_Maintenance", "details": "Tyre Change, tyre Repair", "party": "Abu Musa For Service"}, {"id": "sep-3-37", "date": "2026-09-16", "v": "57459", "type": "Maintenance", "source": "Expense-Maintenance · 37", "note": "", "income": 0, "driverCost": 0, "maintenance": 40, "payroll": 0, "category": "Garage_Maintenance", "details": "Puncher", "party": "Abu Musa For Service"}, {"id": "sep-3-38", "date": "2026-09-30", "v": "57456", "type": "Maintenance", "source": "Expense-Maintenance · 38", "note": "", "income": 0, "driverCost": 0, "maintenance": 60, "payroll": 0, "category": "Garage_Maintenance", "details": "Rc, Elul", "party": "Albu Said International Garage"}, {"id": "sep-3-39", "date": "2026-09-28", "v": "307321", "type": "Maintenance", "source": "Expense-Maintenance · 39", "note": "", "income": 0, "driverCost": 0, "maintenance": 280, "payroll": 0, "category": "Garage_Maintenance", "details": "Clecnctore, Plate Weld", "party": "Albu Said International Garage"}, {"id": "sep-3-40", "date": "2026-09-08", "v": "57459", "type": "Maintenance", "source": "Expense-Maintenance · 40", "note": "", "income": 0, "driverCost": 0, "maintenance": 110, "payroll": 0, "category": "Garage_Maintenance", "details": "Coupling, Cupling change, Bulb, eleut", "party": "Albu Said International Garage"}, {"id": "sep-3-41", "date": "2026-09-08", "v": "216145", "type": "Maintenance", "source": "Expense-Maintenance · 41", "note": "", "income": 0, "driverCost": 0, "maintenance": 950, "payroll": 0, "category": "Garage_Maintenance", "details": "Tonna, Cabin Bush Change, Jumping Bush", "party": "Albu Said International Garage"}, {"id": "sep-3-42", "date": "2026-09-07", "v": "216145", "type": "Maintenance", "source": "Expense-Maintenance · 42", "note": "", "income": 0, "driverCost": 0, "maintenance": 80, "payroll": 0, "category": "Garage_Maintenance", "details": "Man Bush", "party": "Warda AlWatan Cars & Equipment Trading "}, {"id": "sep-3-43", "date": "2026-09-10", "v": "300053", "type": "Maintenance", "source": "Expense-Maintenance · 43", "note": "", "income": 0, "driverCost": 0, "maintenance": 310, "payroll": 0, "category": "Garage_Maintenance", "details": "Petrol, Headhablat", "party": "Albu Said International Garage"}, {"id": "sep-3-44", "date": "2026-09-05", "v": "338645", "type": "Maintenance", "source": "Expense-Maintenance · 44", "note": "", "income": 0, "driverCost": 0, "maintenance": 30, "payroll": 0, "category": "Garage_Maintenance", "details": "Welding", "party": "Albu Said International Garage"}, {"id": "sep-3-45", "date": "2026-09-05", "v": "254271", "type": "Maintenance", "source": "Expense-Maintenance · 45", "note": "", "income": 0, "driverCost": 0, "maintenance": 100, "payroll": 0, "category": "Garage_Maintenance", "details": "Buster, Buster Ch, Elecil", "party": "Albu Said International Garage"}, {"id": "sep-3-46", "date": "2026-09-05", "v": "65102", "type": "Maintenance", "source": "Expense-Maintenance · 46", "note": "", "income": 0, "driverCost": 0, "maintenance": 250, "payroll": 0, "category": "Garage_Maintenance", "details": "Bulb, Elect, Buster, Buster, Grease, Pin Change", "party": "Albu Said International Garage"}, {"id": "sep-3-47", "date": "2026-09-01", "v": "307321", "type": "Maintenance", "source": "Expense-Maintenance · 47", "note": "", "income": 0, "driverCost": 0, "maintenance": 210, "payroll": 0, "category": "Garage_Maintenance", "details": "Denting Charges, Electrical Charges, Trailer Brake Booster Change, Head Wheel Alignment", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-48", "date": "2026-09-01", "v": "57068", "type": "Maintenance", "source": "Expense-Maintenance · 48", "note": "", "income": 0, "driverCost": 0, "maintenance": 180, "payroll": 0, "category": "Garage_Maintenance", "details": "Welding Charges, Trailer Controll Valve Change, Abs Sensor Change, Air Leack Preventing", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-49", "date": "2026-09-02", "v": "47229", "type": "Maintenance", "source": "Expense-Maintenance · 49", "note": "", "income": 0, "driverCost": 0, "maintenance": 280, "payroll": 0, "category": "Garage_Maintenance", "details": "Electrical Charges, Wheel Alignment Checking & Corecting, Rh Wheel Bearing Play Setting", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-50", "date": "2026-09-05", "v": "338645", "type": "Maintenance", "source": "Expense-Maintenance · 50", "note": "", "income": 0, "driverCost": 0, "maintenance": 100, "payroll": 0, "category": "Garage_Maintenance", "details": "Triler Air Tank Welding, Trailer 2 side Leaf Setting", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-51", "date": "2026-09-05", "v": "57068", "type": "Maintenance", "source": "Expense-Maintenance · 51", "note": "", "income": 0, "driverCost": 0, "maintenance": 80, "payroll": 0, "category": "Garage_Maintenance", "details": "Trailer Controll Valve Change, Air Leak Preventing", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-52", "date": "2026-09-06", "v": "254228", "type": "Maintenance", "source": "Expense-Maintenance · 52", "note": "", "income": 0, "driverCost": 0, "maintenance": 30, "payroll": 0, "category": "Garage_Maintenance", "details": "Denting Work", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-53", "date": "2026-09-07", "v": "254228", "type": "Maintenance", "source": "Expense-Maintenance · 53", "note": "", "income": 0, "driverCost": 0, "maintenance": 30, "payroll": 0, "category": "Garage_Maintenance", "details": "Denting Charges", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-54", "date": "2026-09-09", "v": "300053", "type": "Maintenance", "source": "Expense-Maintenance · 54", "note": "", "income": 0, "driverCost": 0, "maintenance": 430, "payroll": 0, "category": "Garage_Maintenance", "details": "Engine Tappet Setting, Balloon return Valve Change, Head rear brake 1pc change, Air Valve kit change, etc", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-55", "date": "2026-09-12", "v": "307321", "type": "Maintenance", "source": "Expense-Maintenance · 55", "note": "", "income": 0, "driverCost": 0, "maintenance": 80, "payroll": 0, "category": "Garage_Maintenance", "details": "Electrical Charges, IH Front Wheel Bolt & nut Change", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-56", "date": "2026-09-13", "v": "216145", "type": "Maintenance", "source": "Expense-Maintenance · 56", "note": "", "income": 0, "driverCost": 0, "maintenance": 80, "payroll": 0, "category": "Garage_Maintenance", "details": "Electrical Charges", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-57", "date": "2026-09-13", "v": "171780", "type": "Maintenance", "source": "Expense-Maintenance · 57", "note": "", "income": 0, "driverCost": 0, "maintenance": 750, "payroll": 0, "category": "Garage_Maintenance", "details": "Trailer Landing Jac Set Change & Welding Work, 5th wheel coupling full kit change, Trailer king pin change, chass,Etc", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-58", "date": "2026-09-13", "v": "47229", "type": "Maintenance", "source": "Expense-Maintenance · 58", "note": "", "income": 0, "driverCost": 0, "maintenance": 50, "payroll": 0, "category": "Garage_Maintenance", "details": "Balloon 1 pcs Change", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-59", "date": "2026-09-15", "v": "243667", "type": "Maintenance", "source": "Expense-Maintenance · 59", "note": "", "income": 0, "driverCost": 0, "maintenance": 50, "payroll": 0, "category": "Garage_Maintenance", "details": "Denting Charges", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-60", "date": "2026-09-15", "v": "216145", "type": "Maintenance", "source": "Expense-Maintenance · 60", "note": "", "income": 0, "driverCost": 0, "maintenance": 150, "payroll": 0, "category": "Garage_Maintenance", "details": "Rh Rear Hub Oilseal change, hub Greasing, Brake Caliber Lubrication", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-61", "date": "2026-09-16", "v": "338645", "type": "Maintenance", "source": "Expense-Maintenance · 61", "note": "", "income": 0, "driverCost": 0, "maintenance": 30, "payroll": 0, "category": "Garage_Maintenance", "details": "Denting Charges", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-62", "date": "2026-09-16", "v": "171780", "type": "Maintenance", "source": "Expense-Maintenance · 62", "note": "", "income": 0, "driverCost": 0, "maintenance": 50, "payroll": 0, "category": "Garage_Maintenance", "details": "Trailer Brake booster change & Air leack preventing", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-63", "date": "2026-09-16", "v": "218204", "type": "Maintenance", "source": "Expense-Maintenance · 63", "note": "", "income": 0, "driverCost": 0, "maintenance": 400, "payroll": 0, "category": "Garage_Maintenance", "details": "Electrical charges, Rh Glass Winder Change, Power Window Motor change, LH Glass Winder Set Change, Etc", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-64", "date": "2026-09-19", "v": "65102", "type": "Maintenance", "source": "Expense-Maintenance · 64", "note": "", "income": 0, "driverCost": 0, "maintenance": 80, "payroll": 0, "category": "Garage_Maintenance", "details": "Water Ser & Greas Unit", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-65", "date": "2026-09-20", "v": "338645", "type": "Maintenance", "source": "Expense-Maintenance · 65", "note": "", "income": 0, "driverCost": 0, "maintenance": 50, "payroll": 0, "category": "Garage_Maintenance", "details": "Electrical Charges", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-66", "date": "2026-09-20", "v": "216145", "type": "Maintenance", "source": "Expense-Maintenance · 66", "note": "", "income": 0, "driverCost": 0, "maintenance": 300, "payroll": 0, "category": "Garage_Maintenance", "details": "Self Motor Remove Refitting, LH Rear Brake remove brake caliber kit, Etc", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-67", "date": "2026-09-26", "v": "171780", "type": "Maintenance", "source": "Expense-Maintenance · 67", "note": "", "income": 0, "driverCost": 0, "maintenance": 100, "payroll": 0, "category": "Garage_Maintenance", "details": "Trailer side container support bracket welding, nudguard bracket bend correcting welding", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-68", "date": "2026-09-26", "v": "254228", "type": "Maintenance", "source": "Expense-Maintenance · 68", "note": "", "income": 0, "driverCost": 0, "maintenance": 50, "payroll": 0, "category": "Garage_Maintenance", "details": "Electrical Charges", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-69", "date": "2026-09-26", "v": "218304", "type": "Maintenance", "source": "Expense-Maintenance · 69", "note": "", "income": 0, "driverCost": 0, "maintenance": 250, "payroll": 0, "category": "Garage_Maintenance", "details": "Steering Tierod remove heating repairing & Wheelalignment checking & Correcting, Trailer Air Leak Preventing", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-70", "date": "2026-09-27", "v": "57068", "type": "Maintenance", "source": "Expense-Maintenance · 70", "note": "", "income": 0, "driverCost": 0, "maintenance": 350, "payroll": 0, "category": "Garage_Maintenance", "details": "Steering Tierod remove heating repairing & Wheelalignment checking & Correcting, 2 pcs Air pipe & coupling change etc", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-71", "date": "2026-09-28", "v": "57459", "type": "Maintenance", "source": "Expense-Maintenance · 71", "note": "", "income": 0, "driverCost": 0, "maintenance": 50, "payroll": 0, "category": "Garage_Maintenance", "details": "Electrical Charges", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-72", "date": "2026-09-28", "v": "57477", "type": "Maintenance", "source": "Expense-Maintenance · 72", "note": "", "income": 0, "driverCost": 0, "maintenance": 480, "payroll": 0, "category": "Garage_Maintenance", "details": "Head front & rear 4 side brake pad change, caliber lubrication, brake disc polishing, electrical", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-73", "date": "2026-09-29", "v": "57477", "type": "Maintenance", "source": "Expense-Maintenance · 73", "note": "", "income": 0, "driverCost": 0, "maintenance": 50, "payroll": 0, "category": "Garage_Maintenance", "details": "Isthimara electrical charges", "party": "Automax Garage & Car Wash"}, {"id": "sep-3-74", "date": "2026-09-27", "v": "57456", "type": "Maintenance", "source": "Expense-Maintenance · 74", "note": "", "income": 0, "driverCost": 0, "maintenance": 250, "payroll": 0, "category": "Garage_Maintenance", "details": "fahes", "party": "-"}, {"id": "sep-3-75", "date": "2026-09-26", "v": "57456", "type": "Maintenance", "source": "Expense-Maintenance · 75", "note": "", "income": 0, "driverCost": 0, "maintenance": 1220, "payroll": 0, "category": "Garage_Maintenance", "details": "iqamo", "party": "-"}, {"id": "sep-3-76", "date": "2026-09-05", "v": "57459", "type": "Maintenance", "source": "Expense-Maintenance · 76", "note": "", "income": 0, "driverCost": 0, "maintenance": 60, "payroll": 0, "category": "Garage_Maintenance", "details": "banjari", "party": "-"}, {"id": "sep-3-77", "date": "2026-09-05", "v": "57459", "type": "Maintenance", "source": "Expense-Maintenance · 77", "note": "", "income": 0, "driverCost": 0, "maintenance": 150, "payroll": 0, "category": "Garage_Maintenance", "details": "Welding and denting charges", "party": "-"}, {"id": "sep-3-78", "date": "2026-09-19", "v": "65102", "type": "Maintenance", "source": "Expense-Maintenance · 78", "note": "", "income": 0, "driverCost": 0, "maintenance": 905, "payroll": 0, "category": "Garage_Maintenance", "details": "oil filter", "party": "-"}, {"id": "sep-3-79", "date": "2026-09-06", "v": "216145", "type": "Maintenance", "source": "Expense-Maintenance · 79", "note": "", "income": 0, "driverCost": 0, "maintenance": 330, "payroll": 0, "category": "Garage_Maintenance", "details": "auno cabed rear stop light wine sline mud flap", "party": "-"}, {"id": "sep-3-80", "date": "2026-09-26", "v": "254228", "type": "Maintenance", "source": "Expense-Maintenance · 80", "note": "", "income": 0, "driverCost": 0, "maintenance": 1220, "payroll": 0, "category": "Garage_Maintenance", "details": "iqamo", "party": "-"}, {"id": "sep-3-81", "date": "2026-09-05", "v": "254271", "type": "Maintenance", "source": "Expense-Maintenance · 81", "note": "", "income": 0, "driverCost": 0, "maintenance": 40, "payroll": 0, "category": "Garage_Maintenance", "details": "Bush", "party": "-"}, {"id": "sep-3-82", "date": "2026-09-05", "v": "254271", "type": "Maintenance", "source": "Expense-Maintenance · 82", "note": "", "income": 0, "driverCost": 0, "maintenance": 40, "payroll": 0, "category": "Garage_Maintenance", "details": "Bush sleeve", "party": "-"}, {"id": "sep-3-83", "date": "2026-09-05", "v": "254271", "type": "Maintenance", "source": "Expense-Maintenance · 83", "note": "", "income": 0, "driverCost": 0, "maintenance": 20, "payroll": 0, "category": "Garage_Maintenance", "details": "Elbow", "party": "-"}, {"id": "sep-3-84", "date": "2026-09-03", "v": "254271", "type": "Maintenance", "source": "Expense-Maintenance · 84", "note": "", "income": 0, "driverCost": 0, "maintenance": 1100, "payroll": 0, "category": "Garage_Maintenance", "details": "oil filter", "party": "-"}, {"id": "sep-3-85", "date": "2026-09-19", "v": "254321", "type": "Maintenance", "source": "Expense-Maintenance · 85", "note": "", "income": 0, "driverCost": 0, "maintenance": 850, "payroll": 0, "category": "Garage_Maintenance", "details": "tamin trailer", "party": "-"}, {"id": "sep-3-86", "date": "2026-09-12", "v": "338645", "type": "Maintenance", "source": "Expense-Maintenance · 86", "note": "", "income": 0, "driverCost": 0, "maintenance": 45, "payroll": 0, "category": "Garage_Maintenance", "details": "Nalal boolal iyo", "party": "-"}, {"id": "sep-3-87", "date": "2026-09-03", "v": "338645", "type": "Maintenance", "source": "Expense-Maintenance · 87", "note": "", "income": 0, "driverCost": 0, "maintenance": 50, "payroll": 0, "category": "Garage_Maintenance", "details": "Denting - trailer air tank welding", "party": "-"}, {"id": "sep-3-88", "date": "2026-09-03", "v": "338645", "type": "Maintenance", "source": "Expense-Maintenance · 88", "note": "", "income": 0, "driverCost": 0, "maintenance": 50, "payroll": 0, "category": "Garage_Maintenance", "details": "Welding - trailer 2 side tool setting", "party": "-"}, {"id": "sep-3-89", "date": "2026-09-05", "v": "338645", "type": "Maintenance", "source": "Expense-Maintenance · 89", "note": "", "income": 0, "driverCost": 0, "maintenance": 30, "payroll": 0, "category": "Garage_Maintenance", "details": "Welding", "party": "-"}, {"id": "sep-3-90", "date": "2026-09-08", "v": "338645", "type": "Maintenance", "source": "Expense-Maintenance · 90", "note": "", "income": 0, "driverCost": 0, "maintenance": 3520, "payroll": 0, "category": "Garage_Maintenance", "details": "4 TIRE", "party": "-"}, {"id": "sep-3-91", "date": "2026-09-05", "v": "338645", "type": "Maintenance", "source": "Expense-Maintenance · 91", "note": "", "income": 0, "driverCost": 0, "maintenance": 80, "payroll": 0, "category": "Garage_Maintenance", "details": "oil filter", "party": "-"}, {"id": "sep-3-92", "date": "2026-09-16", "v": "338645", "type": "Maintenance", "source": "Expense-Maintenance · 92", "note": "", "income": 0, "driverCost": 0, "maintenance": 30, "payroll": 0, "category": "Garage_Maintenance", "details": "Tyre Change", "party": "-"}, {"id": "sep-3-93", "date": "2026-09-26", "v": "171780", "type": "Maintenance", "source": "Expense-Maintenance · 93", "note": "", "income": 0, "driverCost": 0, "maintenance": 1055, "payroll": 0, "category": "Garage_Maintenance", "details": "oil filter", "party": "-"}, {"id": "sep-3-94", "date": "2026-09-16", "v": "171780", "type": "Maintenance", "source": "Expense-Maintenance · 94", "note": "", "income": 0, "driverCost": 0, "maintenance": 1000, "payroll": 0, "category": "Garage_Maintenance", "details": "IJAR TRAILER", "party": "-"}, {"id": "sep-3-95", "date": "2026-09-05", "v": "300053", "type": "Maintenance", "source": "Expense-Maintenance · 95", "note": "", "income": 0, "driverCost": 0, "maintenance": 100, "payroll": 0, "category": "Garage_Maintenance", "details": "Mechanical service charges", "party": "-"}, {"id": "sep-4-4", "date": "2026-09-01", "v": "57456", "type": "Payroll", "source": "Driver Payroll · 4", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "ABDULRASHID SANJO"}, {"id": "sep-4-5", "date": "2026-09-01", "v": "57459", "type": "Payroll", "source": "Driver Payroll · 5", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "ANSHUR NUR"}, {"id": "sep-4-6", "date": "2026-09-01", "v": "254227", "type": "Payroll", "source": "Driver Payroll · 6", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "BIDIXEY MOHAMED OSMAN"}, {"id": "sep-4-7", "date": "2026-09-01", "v": "216145", "type": "Payroll", "source": "Driver Payroll · 7", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "CALI CANJEEX"}, {"id": "sep-4-8", "date": "2026-09-01", "v": "47229", "type": "Payroll", "source": "Driver Payroll · 8", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "OMAR JIBRIL"}, {"id": "sep-4-9", "date": "2026-09-01", "v": "243669", "type": "Payroll", "source": "Driver Payroll · 9", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "ALI KERALA"}, {"id": "sep-4-10", "date": "2026-09-01", "v": "307321", "type": "Payroll", "source": "Driver Payroll · 10", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "MUHAMMAD FEISAL"}, {"id": "sep-4-11", "date": "2026-09-01", "v": "57477", "type": "Payroll", "source": "Driver Payroll · 11", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "HARINDER SINGH"}, {"id": "sep-4-12", "date": "2026-09-01", "v": "218204", "type": "Payroll", "source": "Driver Payroll · 12", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "DINESH KUMAR"}, {"id": "sep-4-13", "date": "2026-09-01", "v": "338645", "type": "Payroll", "source": "Driver Payroll · 13", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "GUREEY MOHAMED "}, {"id": "sep-4-14", "date": "2026-09-01", "v": "243667", "type": "Payroll", "source": "Driver Payroll · 14", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": null}, {"id": "sep-4-15", "date": "2026-09-01", "v": "254271", "type": "Payroll", "source": "Driver Payroll · 15", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "SAHIB SINGH"}, {"id": "sep-4-16", "date": "2026-09-01", "v": "254228", "type": "Payroll", "source": "Driver Payroll · 16", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "MOHAMED ALI"}, {"id": "sep-4-17", "date": "2026-09-01", "v": "254321", "type": "Payroll", "source": "Driver Payroll · 17", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "GURNAM SINGH"}, {"id": "sep-4-18", "date": "2026-09-01", "v": "300053", "type": "Payroll", "source": "Driver Payroll · 18", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "ALI KERALA"}, {"id": "sep-4-19", "date": "2026-09-01", "v": "57068", "type": "Payroll", "source": "Driver Payroll · 19", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "GURWINDER 2"}, {"id": "sep-4-20", "date": "2026-09-01", "v": "65102", "type": "Payroll", "source": "Driver Payroll · 20", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "ABDINOOR BANDOW"}, {"id": "sep-4-21", "date": "2026-09-01", "v": "171780", "type": "Payroll", "source": "Driver Payroll · 21", "note": "", "income": 0, "driverCost": 0, "maintenance": 0, "payroll": 2000, "driver": "RIYAS KERALA "}];
+let state = loadState();
+const $=id=>document.getElementById(id), cents=n=>Math.round((n+Number.EPSILON)*100)/100;
+const today=(offset=0)=>{let d=new Date();d.setDate(d.getDate()+offset);return d.toLocaleDateString("sv-SE")};
+const tags=x=>[x.vehicle&&"Vehicle "+x.vehicle,x.trip&&"Trip "+x.trip].filter(Boolean).join(" · ");
+let last,historyStack=[],visibleInv=[],visibleExp=[],vehicle,month,statusFilter;
+function linkLegacy(){
+ for(let i of state.invoices){
+ let payments=state.journals.filter(j=>!j.sourceType&&j.memo==="Payment received for "+i.number&&j.lines.length===2&&j.lines[0].accountId==="acc-1000"&&j.lines[1].accountId==="acc-1100"&&j.lines[0].debit===invoiceTotal(i)&&j.lines[1].credit===invoiceTotal(i));
+ if(i.status==="Paid"&&payments.length===1&&!state.journals.some(j=>j.sourceType==="payment"&&j.sourceId===i.id)&&state.invoices.filter(x=>x.number===i.number).length===1){
+ Object.assign(payments[0],{sourceType:"payment",sourceId:i.id});i.paidDate=payments[0].date}
+ }
+}
+function validate(x){
+ if(!["USD","QAR","AED","GBP","EUR"].includes(x.currency))throw Error();
+ for(let k of ["accounts","customers","vendors","expenses","invoices","journals"]){
+ if(!Array.isArray(x[k])||new Set(x[k].map(v=>v.id)).size!==x[k].length||x[k].some(v=>typeof v.id!=="string"||!/^[\w-]+$/.test(v.id)))throw Error()}
+ for(let i of [...x.invoices,...x.expenses,...x.journals])if(typeof i.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(i.date))throw Error();
+ for(let i of [...x.invoices,...x.journals])if(!Array.isArray(i.lines)||i.lines.some(l=>!l||typeof l!=="object"))throw Error();
+ for(let i of x.invoices)if(typeof i.number!=="string"||!["Paid","Open","Draft"].includes(i.status)||!Number.isFinite(invoiceTotal(i)))throw Error();
+ for(let i of x.expenses)if(typeof i.ref!=="string"||!Number.isFinite(+i.amount))throw Error();
+ for(let j of x.journals)for(let l of j.lines)if(!x.accounts.some(a=>a.id===l.accountId))throw Error();
+ for(let a of ["acc-1000","acc-1100","acc-2000","acc-4000"])if(!x.accounts.some(v=>v.id===a))throw Error();
+}
+function commit(remember=true){
+ const next=JSON.stringify(state);
+ try{localStorage.setItem(STORAGE_KEY,next)}catch(err){state=JSON.parse(last);alert("Unable to save. Check browser storage. Your changes were not saved.");throw err}
+ if(remember&&last!==next){historyStack.push(last);if(historyStack.length>15)historyStack.shift()}
+ last=next;$("undo").disabled=!historyStack.length;$("recResult").innerHTML="";
+}
+function undoChange(){if(!historyStack.length)return;state=JSON.parse(historyStack.pop());commit(false);renderAll();toast("Last change undone")}
+function removePayment(id){state.journals=state.journals.filter(j=>j.sourceType!=="payment"||j.sourceId!==id)}
+function nextRef(k){let i=k==="inv",set=new Set((i?state.invoices:state.expenses).map(x=>(i?x.number:x.ref).toUpperCase())),n=(i?1001:2001)+set.size,p=i?"INV-":"EXP-";while(set.has(p+n))n++;return p+n}
+function fields(x){return `<div class="form-row"><div><label>Vehicle number</label><input id="truck" list="trucks" placeholder="Optional" value="${esc(x.vehicle)}"></div><div><label>Trip / delivery reference</label><input id="trip" value="${esc(x.trip)}"></div>${x.number?`<div id="paymentField"><label>Payment date</label><input type="date" id="paidOn" value="${esc(x.paidDate||today())}"></div>`:""}</div>`}
+function preferences(){
+ openModal("Company settings & backup",`<div id="prefs"><form id="companyForm"><label>Company name</label><input id="companyName" value="${esc(state.company)}" placeholder="Your company"><br><br><label>Address and contact details for printed invoices</label><textarea rows="3" id="contact">${esc(state.contact)}</textarea><button class="btn btn-primary">Save details</button></form><hr><h2>Local records</h2><p class="muted">Currency changes only relabel amounts. Records are stored in this browser. Download a backup before moving files or clearing browser data. Undo is available for the last 15 changes during this session.</p><button class="btn" onclick="$('btnExportJson').click()">Backup JSON</button><button class="btn" onclick="closeModal();$('importJsonInput').click()">Restore JSON</button><hr><button class="btn btn-danger" onclick="startFresh()">Start empty books</button><button class="btn" onclick="closeModal();$('btnResetDemo').click()">Load demo data</button></div>`);
+ $("companyForm").onsubmit=e=>{e.preventDefault();state.company=$("companyName").value.trim();state.contact=$("contact").value.trim();saveState();closeModal();renderAll()}
+}
+function startFresh(){
+ if(!confirm("Clear general books, customers and vendors? Separate fleet entries will remain. Back up first. Accounts and business settings will remain."))return;
+ Object.assign(state,{invoices:[],expenses:[],journals:[],customers:[],vendors:[],demo:false});saveState();resetFilters();closeModal();showPage('dashboard');toast("Add customers and vendors to begin")
+}
+const paths=["M4 19V9h4v10zm6 0V5h4v14zm6 0V2h4v17z","M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z","M5 2h10l4 4v16H5zM9 10h6M9 14h6M9 18h4","M3 6h17v14H3zM4 6l13-4v4M21 11h-6v4h6z","M15 21v-3a6 5 0 0 0-12 0v3M9 3a4 4 0 1 0 .01 0M17 5q6 4 0 7M18 15q4 1 3 6","M3 10l2-7h14l2 7q-3 5-6 0-3 5-6 0-3 5-6 0M5 13v8h14v-8M10 21v-6h4v6","M2 9l10-6 10 6H2M5 12v6M12 12v6M19 12v6M2 21h20","M4 5h2M10 5h10M4 12h2M10 12h10M4 19h2M10 19h10","M19 13v8H3V5h9M9 15l1-4L19 2l3 3-9 9z","M12 5Q6 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 1v15","M3 20V4M3 20h18M7 15l5-6 3 3 6-8","M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 8v5l3 2","M4 16l6-6 4 4 7-9M15 5h6v6"];
+function icon(i){return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`}
+function setup(){
+ linkLegacy();last=JSON.stringify(state);$("undo").disabled=true;
+ document.querySelector(".logo").innerHTML=icon(0);
+ document.querySelectorAll(".nav-btn").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",icon(i===0?0:i)));
+ document.addEventListener("click",e=>{if(!e.target.closest("aside,#menu")||e.target.closest(".sidebar-footer"))document.body.classList.remove("menu")},true);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.body.classList.remove("menu");closeModal()}});
+ $("filterSlot").innerHTML=`<div class="filters" id="filters"><select aria-label="Month" id="month"></select><select aria-label="Vehicle" id="vehicle"></select><select aria-label="Status" id="filterStatus"><option value="">All statuses</option><option>Open</option><option>Paid</option><option>Draft</option></select><button class="link" onclick="resetFilters();renderAll()">Clear filters</button><b id="filteredTotal"></b><datalist id="trucks"></datalist></div>`;
+ vehicle=$("vehicle");month=$("month");statusFilter=$("filterStatus");$("filters").onchange=renderAll;
+}
+function resetFilters(){vehicle.value=month.value=statusFilter.value=$("globalSearch").value=""}
+function opts(el,values,title){let old=el.value;el.innerHTML='<option value="">'+title+'</option>'+values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");if(values.includes(old))el.value=old}
+function dashboard(q){
+ let all=[...state.invoices,...state.expenses],vehicles=[...new Set(all.map(x=>x.vehicle).filter(Boolean))].sort();
+ opts(vehicle,vehicles,"All vehicles");opts(month,[...new Set(all.map(x=>x.date.slice(0,7)))].sort().reverse(),"All months");
+ $("trucks").innerHTML=vehicles.map(v=>`<option value="${esc(v)}"></option>`).join("");
+ const page=$("page-"+currentPage);
+ if(["dashboard","invoices","expenses"].includes(currentPage))page.querySelector(".page-header").after($("filters"));
+ $("business").textContent=(state.company||"My business")+(state.demo?"  ·  Demo data":"")+"  ·  "+state.currency;
+ $("profile").textContent=state.demo?"Set up my books":"Company settings";
+ const match=x=>(!month.value||x.date.startsWith(month.value))&&(!vehicle.value||vehicle.value===x.vehicle)&&(!statusFilter.value||statusFilter.value===x.status)&&(!q||[tags(x),x.number,x.ref,x.status,x.date,x.memo,x.notes,getCustomer(x.customerId)?.name,getVendor(x.vendorId)?.name,getAccount(x.categoryAccountId)?.name,x.lines?.map(l=>l.desc).join(" "),x.amount].join(" ").toLowerCase().includes(q));
+ const newest=(a,b)=>b.date.localeCompare(a.date);
+ let inv=visibleInv=state.invoices.filter(match).sort(newest),exp=visibleExp=state.expenses.filter(match).sort(newest);
+ const sum=a=>a.reduce((n,x)=>n+(x.number?invoiceTotal(x):Number(x.amount)),0);
+ let issued=inv.filter(i=>i.status!=="Draft"),sales=sum(issued),cost=sum(exp),open=sum(inv.filter(i=>i.status==="Open"));
+ $("filteredTotal").textContent=currentPage==="expenses"?exp.length+" entries · "+fmt(cost):currentPage==="invoices"?inv.length+" invoices · "+fmt(sales)+" issued":"";
+ $("dashKpis").innerHTML=[["Total invoiced",sales,2,"#097969","#dcf7ef"],["Open receivables",open,11,"#a5650f","#fff1d5"],["Expenses & bills",cost,3,"#bb5034","#ffe8df"],["Net invoiced",sales-cost,12,"white","#ffffff25"]].map(([label,value,i,c,b],n)=>`<div class="card ${n===3?"hero":""}"><div class="kpi-label"><span class="tile" style="background:${b};color:${c}">${icon(i)}</span>${label}</div><div class="kpi-val">${fmt(value)}</div></div>`).join("");
+ const items=[...inv,...exp].sort(newest),colors=["#129a88","#6389da","#efa641","#ae85d6","#ed8064"];
+ let groups=new Map();for(let x of exp){let k=getAccount(x.categoryAccountId)?.name||"Other";groups.set(k,(groups.get(k)||0)+Number(x.amount))}
+ let cats=[...groups].sort((a,b)=>b[1]-a[1]);if(cats.length>5)cats=[...cats.slice(0,4),["Other categories",cats.slice(4).reduce((s,x)=>s+x[1],0)]];
+ let stop=0,gradient=cats.map(([,n],i)=>colors[i]+" "+stop+"% "+(stop+=100*n/cost)+"%").join(",");
+ const key=(i,s)=>`<span class="key" style="background:${colors[i]}"></span>${esc(s)}`;
+ let end=month.value||items[0]?.date.slice(0,7)||today().slice(0,7),weekly=!!month.value;
+ let bars=Array.from({length:weekly?5:6},(_,i)=>{
+ let d=new Date(+end.slice(0,4),+end.slice(5)-1+(weekly?0:i-5),1),prefix=d.toLocaleDateString("sv-SE").slice(0,7);
+ const inPeriod=x=>x.date.startsWith(prefix)&&(!weekly||Math.floor((+x.date.slice(-2)-1)/7)===i);
+ return [weekly?"Day "+(i*7+1):d.toLocaleString("en",{month:"short"}),sum(issued.filter(inPeriod)),sum(exp.filter(inPeriod))]});
+ let peak=Math.max(1,...bars.flatMap(b=>b.slice(1)));
+ const chart=`<svg viewBox="0 0 460 178" style="width:100%;max-height:220px;color:var(--muted);font-size:11px" fill="currentColor">${[0,1,2,3].map(i=>`<path d="M55 ${144-i*43}H455" stroke="var(--border)" stroke-dasharray="4 3"/><text x="47" y="${148-i*43}" text-anchor="end">${Intl.NumberFormat("en",{notation:"compact",maximumSignificantDigits:3}).format(peak*i/3)}</text>`).join("")}${bars.map(([name,a,b],i)=>`<g transform="translate(${55+400*(i+.5)/bars.length} 0)"><text text-anchor="middle" y="166">${name}</text>${[a,b].map((n,j)=>`<rect x="${j?2:-18}" width="16" rx="4" y="${144-129*n/peak}" height="${129*n/peak}" fill="${colors[j?4:0]}"><title>${name} · ${j?"Expenses":"Invoiced"} ${fmt(n)}</title></rect>`).join("")}</g>`).join("")}</svg>`;
+ $("overview").innerHTML=`<div class="grid-2 charts"><div class="card"><div class="split"><h2>Financial overview</h2><span class="muted">${weekly?"Weekly · ":"6 months to "}${end}</span></div><div class="muted">${key(0,"Invoiced")}　${key(4,"Expenses")}</div>${chart}</div>
+ <div class="card"><h2>Expenses by category</h2><div class="legend"><div class="ring" style="background:${cost?'conic-gradient('+gradient+')':'var(--border)'}"><div><strong>${exp.length}</strong><span class="muted">${exp.length===1?"Entry":"Entries"}</span></div></div><div>${cats.map(([k,n],i)=>`<p class="muted">${key(i,k)}<br><b style="margin-left:16px;color:var(--text)">${fmt(n)}</b></p>`).join("")||"No expenses"}</div></div></div></div>
+ <div class="card"><div class="split"><h2>Recent transactions</h2><div><button class="link" onclick="showPage('invoices')">Invoices →</button>　<button class="link" onclick="showPage('expenses')">Expenses →</button></div></div>
+ <table><thead><tr><th>Reference</th><th>Customer / Vendor</th><th>Date</th><th>Status</th><th class="num">Amount</th><th></th></tr></thead><tbody>${items.slice(0,8).map(x=>`<tr><td><b>${esc(x.number||x.ref)}</b><small>${esc(tags(x))}</small></td><td>${esc(x.number?getCustomer(x.customerId)?.name:getVendor(x.vendorId)?.name)}<small>${x.number?"Invoice":"Expense"}</small></td><td>${esc(x.date)}</td><td><span class="badge badge-${x.status==="Paid"?"paid":"open"}">${esc(x.status)}</span></td><td class="num"><b>${fmt(sum([x]))}</b></td><td><button class="btn btn-sm" onclick="open${x.number?'Invoice':'Expense'}Editor('${x.id}')">Edit</button></td></tr>`).join("")||'<tr><td colspan="6">No matching transactions.</td></tr>'}</tbody></table><small>Net invoiced equals issued invoices less expenses and bills. Drafts and manual journals are excluded. Reports show the full ledger.</small></div>`;
+ return [inv,exp];
+}
+function editGroup(){
+ const rows=Array.from(document.querySelectorAll(".pick:checked"),box=>state.expenses.find(x=>x.id===box.value));
+ if(!rows.length)return alert("Select expenses using the checkboxes first.");
+ openModal("Edit "+rows.length+" selected expenses",`<p class="muted">Leave a field blank to keep its current value. Undo reverses the whole edit.</p><form id="groupForm"><div class="form-row"><div><label>Vehicle number</label><input id="bulkVehicle" list="trucks"></div><div><label>Trip / delivery reference</label><input id="bulkTrip"></div><div><label>Expense account</label><select id="bulkCat"><option value="">Keep current</option>${state.accounts.filter(a=>a.type==="Expense").map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select></div></div><button class="btn btn-primary">Apply to ${rows.length} expenses</button></form>`);
+ $("groupForm").onsubmit=e=>{e.preventDefault();for(let x of rows){
+ x.vehicle=$("bulkVehicle").value.trim()||x.vehicle;x.trip=$("bulkTrip").value.trim()||x.trip;
+ if($("bulkCat").value){x.categoryAccountId=$("bulkCat").value;syncExpenseJournal(x)}
+ }saveState();closeModal();renderAll();toast("Expenses updated")}
+}
+
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {...createDefaultState(),company:"Al Rifaq Transport Co.",demo:false,customers:[],vendors:[],invoices:[],expenses:[],journals:[],fleet:structuredClone(seedRows)};
+}
+
+function saveState() {
+  commit();
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function fmt(n) {
+  const val = Number(n || 0);
+  try {
+    return new Intl.NumberFormat(undefined, { style: "currency", currency: state.currency }).format(val);
+  } catch {
+    return `${state.currency} ${val.toFixed(2)}`;
+  }
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function uid(prefix) {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function getAccount(id) {
+  return state.accounts.find(a => a.id === id);
+}
+function getCustomer(id) {
+  return state.customers.find(c => c.id === id);
+}
+function getVendor(id) {
+  return state.vendors.find(v => v.id === id);
+}
+function invoiceTotal(inv) {
+  return (inv.lines || []).reduce((sum, l) => cents(sum + cents(Number(l.qty)*Number(l.rate))), 0);
+}
+
+function computeBalances() {
+  const map = {};
+  state.accounts.forEach(a => { map[a.id] = { debit: 0, credit: 0 }; });
+  state.journals.forEach(je => {
+    (je.lines || []).forEach(l => {
+      if (!map[l.accountId]) map[l.accountId] = { debit: 0, credit: 0 };
+      map[l.accountId].debit += Number(l.debit || 0);
+      map[l.accountId].credit += Number(l.credit || 0);
+    });
+  });
+  return map;
+}
+
+function netBalance(acc, bal) {
+  const d = bal?.debit || 0;
+  const c = bal?.credit || 0;
+  return acc.normal === "Debit" ? d - c : c - d;
+}
+
+function syncInvoiceJournal(inv) {
+  removePayment(inv.id);
+  if(inv.status==="Draft"){state.journals=state.journals.filter(j=>j.id!==inv.journalId);return}
+  const total = invoiceTotal(inv);
+  const cust = getCustomer(inv.customerId);
+  const memo = `Invoice ${inv.number} - ${cust ? cust.name : "Customer"}`;
+  const lines = [
+    { accountId: "acc-1100", debit: total, credit: 0 },
+    { accountId: "acc-4000", debit: 0, credit: total }
+  ];
+  const idx = state.journals.findIndex(j => j.id === inv.journalId);
+  const entry = {
+    id: inv.journalId || uid("je"),
+    date: inv.date,
+    memo,
+    sourceType: "invoice",
+    sourceId: inv.id,
+    lines
+  };
+  inv.journalId = entry.id;
+  if (idx >= 0) state.journals[idx] = entry;
+  else state.journals.push(entry);
+  if(inv.status==="Paid")state.journals.push({id:uid("je"),sourceType:"payment",sourceId:inv.id,date:inv.paidDate||today(),memo:"Payment received for "+inv.number,lines:[{accountId:"acc-1000",debit:total,credit:0},{accountId:"acc-1100",debit:0,credit:total}]});
+}
+
+function syncExpenseJournal(exp) {
+  const vnd = getVendor(exp.vendorId);
+  const memo = `Expense ${exp.ref} - ${vnd ? vnd.name : "Vendor"}`;
+  const creditAcc = exp.status === "Paid" ? (exp.paymentAccountId || "acc-1000") : "acc-2000";
+  const lines = [
+    { accountId: exp.categoryAccountId || "acc-5100", debit: Number(exp.amount || 0), credit: 0 },
+    { accountId: creditAcc, debit: 0, credit: Number(exp.amount || 0) }
+  ];
+  const idx = state.journals.findIndex(j => j.id === exp.journalId);
+  const entry = {
+    id: exp.journalId || uid("je"),
+    date: exp.date,
+    memo,
+    sourceType: "expense",
+    sourceId: exp.id,
+    lines
+  };
+  exp.journalId = entry.id;
+  if (idx >= 0) state.journals[idx] = entry;
+  else state.journals.push(entry);
+}
+
+/* Navigation */
+let currentPage = "fleet";
+function showPage(pageId) {
+  document.body.classList.remove('menu'); currentPage = pageId;
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(`page-${pageId}`).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.page === pageId));
+  renderAll();
+}
+
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => showPage(btn.dataset.page));
+});
+
+/* Print helpers */
+function printSection(sectionId) {
+  const target = document.getElementById(sectionId)?.cloneNode(true);
+  if(target){
+    let f=target.querySelector("#filters");
+    if(f)f.textContent=[month.value||"All months",vehicle.value?"Vehicle "+vehicle.value:"All vehicles",statusFilter.value||"All statuses",$("globalSearch").value].filter(Boolean).join(" · ");
+    target.querySelectorAll("td button").forEach(b=>{if(b.getAttribute("onclick")?.startsWith("openExpenseCategory"))b.replaceWith(b.textContent)});
+  }
+  if (!target) return;
+  const win = window.open("", "_blank");
+  const isDark = document.body.classList.contains("dark");
+  win.document.write(`<!DOCTYPE html><html><head><title>Print - ${sectionId}</title>
+    <style>
+      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 24px; color: #111; }
+      h1,h2 { margin-top: 0; }
+      table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12.5px; }
+      th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; }
+      th { background: #f1f5f9; }
+      .num { text-align: right; }
+      .no-print, .actions, button { display: none !important; }
+      .card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+      .grid-4, .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .badge { border: 1px solid #94a3b8; padding: 1px 6px; border-radius: 6px; font-size: 11px; }
+    </style></head><body>${target.innerHTML}</body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => { win.print(); win.close(); }, 200);
+}
+
+function printAllInvoices() {
+  const sheets = visibleInv.map(inv => buildInvoicePrintHtml(inv)).join('<div style="page-break-after:always;"></div>');
+  const win = window.open("", "_blank");
+  win.document.write(`<!DOCTYPE html><html><head><title>All Invoices</title>
+    <style>
+      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 24px; color: #111; }
+      table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12.5px; }
+      th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; }
+      th { background: #f1f5f9; }
+      .num { text-align: right; }
+    </style></head><body>${sheets || "<p>No invoices to print.</p>"}</body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => { win.print(); win.close(); }, 200);
+}
+
+function buildInvoicePrintHtml(inv) {
+  const cust = getCustomer(inv.customerId);
+  const total = invoiceTotal(inv);
+  const rows = (inv.lines || []).map(l => `
+    <tr>
+      <td>${esc(l.desc)}</td>
+      <td class="num">${Number(l.qty || 0)}</td>
+      <td class="num">${fmt(l.rate)}</td>
+      <td class="num">${fmt((l.qty || 0) * (l.rate || 0))}</td>
+    </tr>`).join("");
+  return `
+    <div class="print-sheet"><h2>${esc(state.company)}</h2><p style="white-space:pre-line">${esc(state.contact)}</p><p>${esc(tags(inv))}</p>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div>
+          <h2 style="margin:0;">INVOICE ${esc(inv.number)}</h2>
+          <div>Status: <strong>${esc(inv.status)}</strong></div>
+        </div>
+        <div style="text-align:right;">
+          <div><strong>Date:</strong> ${esc(inv.date)}</div>
+          <div><strong>Due:</strong> ${esc(inv.dueDate || "-")}</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <strong>Bill To:</strong> ${esc(cust ? cust.name : "Customer")} (${esc(cust?.email || "")})
+      </div>
+      <table>
+        <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr><td colspan="3" class="num"><strong>Total</strong></td><td class="num"><strong>${fmt(total)}</strong></td></tr></tfoot>
+      </table>
+      ${inv.notes ? `<div class="muted">Notes: ${esc(inv.notes)}</div>` : ""}
+    </div>`;
+}
+
+/* Modal */
+const modalBackdrop = document.getElementById("modalBackdrop");
+const modalTitle = document.getElementById("modalTitle");
+const modalBody = document.getElementById("modalBody");
+const modalPrintBtn = document.getElementById("modalPrintBtn");
+
+function openModal(title, html, onPrint = null) {
+  modalTitle.textContent = title;
+  modalBody.innerHTML = html;
+  if (onPrint) {
+    modalPrintBtn.style.display = "inline-flex";
+    modalPrintBtn.onclick = onPrint;
+  } else {
+    modalPrintBtn.style.display = "none";
+    modalPrintBtn.onclick = null;
+  }
+  modalBackdrop.classList.add("open");
+}
+
+function closeModal() {
+  modalBackdrop.classList.remove("open");
+  modalBackdrop.classList.remove("printing");
+}
+document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+modalBackdrop.addEventListener("click", e => { if (e.target === modalBackdrop) closeModal(); });
+
+/* Invoice Editor Modal (Create & Edit) */
+function openInvoiceEditor(invoiceId = null, copy=false) {
+ if(!state.customers.length){alert("Add a customer first.");return openPartyModal("customer")}
+  const existing = invoiceId ? state.invoices.find(i => i.id === invoiceId) : null;
+  const inv = existing
+    ? JSON.parse(JSON.stringify(existing))
+    : {
+        id: uid("inv"),
+        number: `INV-${1001 + state.invoices.length}`,
+        customerId: state.customers[0]?.id || "",
+        date: today(),
+        dueDate: today(30),
+        status: "Open",
+        notes: "",
+        lines: [{ desc: "Service", qty: 1, rate: 0 }]
+      };
+
+  if(copy||!existing){ inv.number=nextRef("inv"); inv.vehicle=copy?inv.vehicle:vehicle.value; }
+  if(copy){inv.id=uid("inv");delete inv.journalId;inv.status="Open";inv.date=today();delete inv.paidDate;inv.dueDate=today(30)}
+  const custOpts = state.customers.map(c => `<option value="${c.id}" ${c.id === inv.customerId ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+
+  function renderLinesHtml(lines) {
+    return lines.map((l, idx) => `
+      <tr>
+        <td><input class="inv-desc" value="${esc(l.desc)}" placeholder="Item or service description" /></td>
+        <td><input type="number" step="0.01" min="0.01" required class="inv-qty" value="${Number(l.qty || 0)}" /></td>
+        <td><input type="number" step="0.01" min="0" required class="inv-rate" value="${Number(l.rate || 0)}" /></td>
+        <td class="num inv-line-total">${fmt((l.qty || 0) * (l.rate || 0))}</td>
+        <td class="actions"><button type="button" class="btn btn-sm btn-danger inv-rm-line">X</button></td>
+      </tr>`).join("");
+  }
+
+  openModal(copy ? "Duplicate Invoice" : existing ? `Edit Invoice ${inv.number}` : "Create Invoice", `
+    <form id="invoiceForm">${fields(inv)}
+      <div class="form-row">
+        <div><label>Invoice #</label><input id="invNumber" value="${esc(inv.number)}" required /></div>
+        <div><label>Customer</label><select id="invCustomer">${custOpts}</select></div>
+        <div><label>Date</label><input type="date" id="invDate" value="${esc(inv.date)}" required /></div>
+        <div><label>Due Date</label><input type="date" id="invDue" value="${esc(inv.dueDate || "")}" /></div>
+        <div>
+          <label>Status</label>
+          <select id="invStatus">
+            <option value="Draft" ${inv.status === "Draft" ? "selected" : ""}>Draft</option>
+            <option value="Open" ${inv.status === "Open" ? "selected" : ""}>Open</option>
+            <option value="Paid" ${inv.status === "Paid" ? "selected" : ""}>Paid</option>
+          </select>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Description</th><th style="width:90px;">Qty</th><th style="width:120px;">Rate</th><th class="num" style="width:120px;">Amount</th><th style="width:50px;"></th></tr></thead>
+        <tbody id="invLinesBody">${renderLinesHtml(inv.lines)}</tbody>
+      </table>
+      <div style="margin:10px 0; display:flex; justify-content:space-between; align-items:center;">
+        <button type="button" class="btn btn-sm" id="invAddLine">+ Add Line</button>
+        <div><strong>Total: <span id="invGrandTotal">${fmt(invoiceTotal(inv))}</span></strong></div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>Notes</label>
+        <textarea id="invNotes" rows="2">${esc(inv.notes || "")}</textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Invoice</button>
+      </div>
+    </form>
+  `);
+
+  $("invStatus").onchange=()=> $("paymentField").hidden=$("invStatus").value!=="Paid";$("invStatus").onchange();
+  const tbody = document.getElementById("invLinesBody");
+  function recalc() {
+    let total = 0;
+    tbody.querySelectorAll("tr").forEach(tr => {
+      const q = Number(tr.querySelector(".inv-qty").value || 0);
+      const r = Number(tr.querySelector(".inv-rate").value || 0);
+      const amt = cents(q*r);
+      total += amt;
+      tr.querySelector(".inv-line-total").textContent = fmt(amt);
+    });
+    document.getElementById("invGrandTotal").textContent = fmt(total);
+  }
+  tbody.addEventListener("input", recalc);
+  tbody.addEventListener("click", e => {
+    if (e.target.classList.contains("inv-rm-line")) {
+      if (tbody.querySelectorAll("tr").length > 1) {
+        e.target.closest("tr").remove();
+        recalc();
+      }
+    }
+  });
+  document.getElementById("invAddLine").addEventListener("click", () => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><input class="inv-desc" value="" placeholder="Item or service description" /></td>
+      <td><input type="number" step="0.01" min="0.01" required class="inv-qty" value="1" /></td>
+      <td><input type="number" step="0.01" min="0" required class="inv-rate" value="0" /></td>
+      <td class="num inv-line-total">${fmt(0)}</td>
+      <td class="actions"><button type="button" class="btn btn-sm btn-danger inv-rm-line">X</button></td>`;
+    tbody.appendChild(tr);
+    recalc();
+  });
+
+  document.getElementById("invoiceForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const lines = [];
+    tbody.querySelectorAll("tr").forEach(tr => {
+      lines.push({
+        desc: tr.querySelector(".inv-desc").value.trim() || "Item",
+        qty: Number(tr.querySelector(".inv-qty").value || 0),
+        rate: Number(tr.querySelector(".inv-rate").value || 0)
+      });
+    });
+    if($("invDue").value&&$("invDue").value<$("invDate").value)return alert("Due date must be on or after the invoice date.");
+    const saved = {
+      id: inv.id, vehicle:$("truck").value.trim(),trip:$("trip").value.trim(),
+      journalId: inv.journalId,
+      number: document.getElementById("invNumber").value.trim(),
+      customerId: document.getElementById("invCustomer").value,
+      date: document.getElementById("invDate").value,
+      dueDate: document.getElementById("invDue").value,
+      status: document.getElementById("invStatus").value,
+      notes: document.getElementById("invNotes").value.trim(),
+      lines
+    };
+    if(!saved.number||state.invoices.some(x=>x.id!==saved.id&&x.number.toLowerCase()===saved.number.toLowerCase()))return alert("Enter a unique reference.");
+    const idx = state.invoices.findIndex(x => x.id === saved.id);
+    if (idx >= 0) state.invoices[idx] = saved;
+    else state.invoices.push(saved);
+    saved.paidDate = $("paidOn").value || today(); syncInvoiceJournal(saved);
+    saveState();
+    closeModal();
+    renderAll();
+    toast(existing && !copy ? "Invoice updated" : "Invoice created");
+  });
+}
+
+function viewPrintInvoice(id) {
+  const inv = state.invoices.find(i => i.id === id);
+  if (!inv) return;
+  openModal(`Invoice ${inv.number}`, buildInvoicePrintHtml(inv), () => {
+    const win = window.open("", "_blank");
+    win.document.write(`<!DOCTYPE html><html><head><title>${esc(inv.number)}</title>
+      <style>body{font-family:sans-serif;padding:24px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:7px 9px;}th{background:#f1f5f9;}.num{text-align:right;}</style>
+      </head><body>${buildInvoicePrintHtml(inv)}</body></html>`);
+    win.document.close();
+    win.focus();
+    setTimeout(() => { win.print(); win.close(); }, 200);
+  });
+}
+
+function deleteInvoice(id) {
+  if (!confirm("Delete this invoice and its linked journal entry?")) return;
+  const inv = state.invoices.find(i => i.id === id);
+  removePayment(id);state.invoices = state.invoices.filter(i => i.id !== id);
+  if (inv?.journalId) state.journals = state.journals.filter(j => j.id !== inv.journalId);
+  saveState();
+  renderAll();
+  toast("Invoice deleted");
+}
+
+function markInvoicePaid(id) {
+  const inv = state.invoices.find(i => i.id === id);
+  if (!inv) return;
+  inv.status="Paid";inv.paidDate=today();syncInvoiceJournal(inv);
+  saveState();
+  renderAll();
+  toast("Payment recorded");
+}
+
+/* Expense Editor (Create & Edit) */
+function openExpenseEditor(expenseId = null, copy=false) {
+ if(!state.vendors.length){alert("Add a vendor first.");return openPartyModal("vendor")}
+  const existing = expenseId ? state.expenses.find(e => e.id === expenseId) : null;
+  const exp = existing
+    ? JSON.parse(JSON.stringify(existing))
+    : {
+        id: uid("exp"),
+        ref: `EXP-${2001 + state.expenses.length}`,
+        vendorId: state.vendors[0]?.id || "",
+        date: today(),
+        categoryAccountId: "acc-5100",
+        paymentAccountId: "acc-1000",
+        status: "Paid",
+        memo: "",
+        amount: 0
+      };
+
+  if(copy||!existing){ exp.ref=nextRef("exp"); exp.vehicle=copy?exp.vehicle:vehicle.value; }
+  if(copy){exp.id=uid("exp");delete exp.journalId;exp.status="Open";exp.date=today();delete exp.paidDate;exp.dueDate=today(30)}
+  const vndOpts = state.vendors.map(v => `<option value="${v.id}" ${v.id === exp.vendorId ? "selected" : ""}>${esc(v.name)}</option>`).join("");
+  const catOpts = state.accounts.filter(a => a.type === "Expense").map(a => `<option value="${a.id}" ${a.id === exp.categoryAccountId ? "selected" : ""}>${esc(a.code)} - ${esc(a.name)}</option>`).join("");
+  const bankOpts = state.accounts.filter(a => a.type === "Asset").map(a => `<option value="${a.id}" ${a.id === exp.paymentAccountId ? "selected" : ""}>${esc(a.code)} - ${esc(a.name)}</option>`).join("");
+
+  openModal(copy ? "Duplicate Expense" : existing ? `Edit Expense ${exp.ref}` : "Record Expense / Bill", `
+    <form id="expenseForm">${fields(exp)}
+      <div class="form-row">
+        <div><label>Ref #</label><input id="expRef" value="${esc(exp.ref)}" required /></div>
+        <div><label>Vendor</label><select id="expVendor">${vndOpts}</select></div>
+        <div><label>Date</label><input type="date" id="expDate" value="${esc(exp.date)}" required /></div>
+        <div><label>Amount</label><input type="number" step="0.01" min="0.01" id="expAmount" value="${Number(exp.amount || 0)}" required /></div>
+      </div>
+      <div class="form-row">
+        <div><label>Expense Account</label><select id="expCat">${catOpts}</select></div>
+        <div><label>Paid From (Bank)</label><select id="expBank">${bankOpts}</select></div>
+        <div>
+          <label>Status</label>
+          <select id="expStatus">
+            <option value="Paid" ${exp.status === "Paid" ? "selected" : ""}>Paid</option>
+            <option value="Open" ${exp.status === "Open" ? "selected" : ""}>Open Bill</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:12px;"><label>Memo</label><input id="expMemo" value="${esc(exp.memo || "")}" /></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Expense</button>
+      </div>
+    </form>
+  `);
+
+  document.getElementById("expenseForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const saved = {
+      id: exp.id, vehicle:$("truck").value.trim(),trip:$("trip").value.trim(),
+      journalId: exp.journalId,
+      ref: document.getElementById("expRef").value.trim(),
+      vendorId: document.getElementById("expVendor").value,
+      date: document.getElementById("expDate").value,
+      amount: Number(document.getElementById("expAmount").value || 0),
+      categoryAccountId: document.getElementById("expCat").value,
+      paymentAccountId: document.getElementById("expBank").value,
+      status: document.getElementById("expStatus").value,
+      memo: document.getElementById("expMemo").value.trim()
+    };
+    if(!saved.ref||state.expenses.some(x=>x.id!==saved.id&&x.ref.toLowerCase()===saved.ref.toLowerCase()))return alert("Enter a unique reference.");
+    const idx = state.expenses.findIndex(x => x.id === saved.id);
+    if (idx >= 0) state.expenses[idx] = saved;
+    else state.expenses.push(saved);
+    syncExpenseJournal(saved);
+    saveState();
+    closeModal();
+    renderAll();
+    toast(existing && !copy ? "Expense updated" : "Expense saved");
+  });
+}
+
+function deleteExpense(id) {
+  if (!confirm("Delete this expense and its linked journal entry?")) return;
+  const exp = state.expenses.find(e => e.id === id);
+  state.expenses = state.expenses.filter(e => e.id !== id);
+  if (exp?.journalId) state.journals = state.journals.filter(j => j.id !== exp.journalId);
+  saveState();
+  renderAll();
+  toast("Expense deleted");
+}
+
+function payExpenseBill(id) {
+  const exp = state.expenses.find(e => e.id === id);
+  if (!exp) return;
+  exp.status = "Paid";
+  syncExpenseJournal(exp);
+  saveState();
+  renderAll();
+  toast("Bill marked as paid");
+}
+
+function openExpenseCategoryModal(expenseId) {
+  const exp = state.expenses.find(e => e.id === expenseId);
+  if (!exp) return;
+  const expenseAccounts = state.accounts.filter(a => a.type === "Expense");
+  const opts = expenseAccounts.map(a =>
+    `<option value="${a.id}" ${a.id === exp.categoryAccountId ? "selected" : ""}>${esc(a.code)} - ${esc(a.name)}</option>`
+  ).join("");
+
+  openModal(`Edit Expense Account — ${exp.ref}`, `
+    <form id="expCategoryForm">
+      <div class="form-row">
+        <div>
+          <label>Expense Account</label>
+          <select id="expCatOnlySelect">${opts}</select>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Update Account</button>
+      </div>
+    </form>
+  `);
+
+  document.getElementById("expCategoryForm").addEventListener("submit", e => {
+    e.preventDefault();
+    exp.categoryAccountId = document.getElementById("expCatOnlySelect").value;
+    syncExpenseJournal(exp);
+    saveState();
+    closeModal();
+    renderAll();
+    toast("Expense account updated");
+  });
+}
+
+/* Customers & Vendors CRUD */
+function openPartyModal(kind, id = null) {
+  const list = kind === "customer" ? state.customers : state.vendors;
+  const existing = id ? list.find(x => x.id === id) : { id: uid(kind === "customer" ? "cus" : "vnd"), name: "", email: "", phone: "" };
+  openModal(`${id ? "Edit" : "Add"} ${kind === "customer" ? "Customer" : "Vendor"}`, `
+    <form id="partyForm">
+      <div class="form-row">
+        <div><label>Name</label><input id="partyName" value="${esc(existing.name)}" required /></div>
+        <div><label>Email</label><input id="partyEmail" value="${esc(existing.email)}" /></div>
+        <div><label>Phone</label><input id="partyPhone" value="${esc(existing.phone)}" /></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  `);
+  document.getElementById("partyForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const item = {
+      id: existing.id,
+      name: document.getElementById("partyName").value.trim(),
+      email: document.getElementById("partyEmail").value.trim(),
+      phone: document.getElementById("partyPhone").value.trim()
+    };
+    const idx = list.findIndex(x => x.id === item.id);
+    if (idx >= 0) list[idx] = item;
+    else list.push(item);
+    saveState();
+    closeModal();
+    renderAll();
+    toast("Saved");
+  });
+}
+
+function deleteCustomer(id) {
+  if (!confirm("Delete this customer?")) return;
+  state.customers = state.customers.filter(c => c.id !== id);
+  saveState();
+  renderAll();
+  toast("Customer deleted");
+}
+
+function deleteVendor(id) {
+  if (!confirm("Delete this vendor?")) return;
+  state.vendors = state.vendors.filter(v => v.id !== id);
+  saveState();
+  renderAll();
+  toast("Vendor deleted");
+}
+
+/* Accounts CRUD */
+function openAccountModal(id = null) {
+  const acc = id ? state.accounts.find(a => a.id === id) : { id: uid("acc"), code: "", name: "", type: "Asset", normal: "Debit" };
+  openModal(`${id ? "Edit" : "Add"} Account`, `
+    <form id="accForm">
+      <div class="form-row">
+        <div><label>Code</label><input id="accCode" value="${esc(acc.code)}" required /></div>
+        <div><label>Name</label><input id="accName" value="${esc(acc.name)}" required /></div>
+        <div>
+          <label>Type</label>
+          <select id="accType">
+            ${["Asset","Liability","Equity","Revenue","Expense"].map(t => `<option ${t === acc.type ? "selected" : ""}>${t}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label>Normal Balance</label>
+          <select id="accNormal">
+            <option ${acc.normal === "Debit" ? "selected" : ""}>Debit</option>
+            <option ${acc.normal === "Credit" ? "selected" : ""}>Credit</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Account</button>
+      </div>
+    </form>
+  `);
+  document.getElementById("accForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const saved = {
+      id: acc.id,
+      code: document.getElementById("accCode").value.trim(),
+      name: document.getElementById("accName").value.trim(),
+      type: document.getElementById("accType").value,
+      normal: document.getElementById("accNormal").value
+    };
+    if(DEFAULT_ACCOUNTS.some(a=>a.id===id)&&(saved.type!==acc.type||saved.normal!==acc.normal))return alert("System account types and normal balances are fixed.");
+    const idx = state.accounts.findIndex(a => a.id === saved.id);
+    if (idx >= 0) state.accounts[idx] = saved;
+    else state.accounts.push(saved);
+    saveState();
+    closeModal();
+    renderAll();
+    toast("Account saved");
+  });
+}
+
+function deleteAccount(id) {
+ if(DEFAULT_ACCOUNTS.some(a=>a.id===id)||state.expenses.some(e=>e.paymentAccountId===id))return alert("This account is reserved or linked.");
+  const used = state.journals.some(j => (j.lines || []).some(l => l.accountId === id));
+  if (used) { alert("Cannot delete an account that is used in journal entries."); return; }
+  if (!confirm("Delete this account?")) return;
+  state.accounts = state.accounts.filter(a => a.id !== id);
+  saveState();
+  renderAll();
+  toast("Account deleted");
+}
+
+/* Journal Entry Modal (Create & Edit) */
+function openJournalModal(id = null) {
+ if(id&&state.journals.find(j=>j.id===id)?.sourceType)return alert("Edit or delete the original invoice or expense to update this entry.");
+  const existing = id ? state.journals.find(j => j.id === id) : null;
+  const je = existing
+    ? JSON.parse(JSON.stringify(existing))
+    : {
+        id: uid("je"),
+        date: today(),
+        memo: "",
+        lines: [
+          { accountId: state.accounts[0]?.id || "", debit: 0, credit: 0 },
+          { accountId: state.accounts[1]?.id || "", debit: 0, credit: 0 }
+        ]
+      };
+
+  const accOpts = (selected) => state.accounts.map(a => `<option value="${a.id}" ${a.id === selected ? "selected" : ""}>${esc(a.code)} - ${esc(a.name)}</option>`).join("");
+
+  openModal(existing ? "Edit Journal Entry" : "New Journal Entry", `
+    <form id="jeForm">
+      <div class="form-row">
+        <div><label>Date</label><input type="date" id="jeDate" value="${esc(je.date)}" required /></div>
+        <div><label>Memo</label><input id="jeMemo" value="${esc(je.memo)}" required /></div>
+      </div>
+      <table>
+        <thead><tr><th>Account</th><th style="width:130px;">Debit</th><th style="width:130px;">Credit</th><th style="width:50px;"></th></tr></thead>
+        <tbody id="jeLines">
+          ${je.lines.map(l => `
+            <tr>
+              <td><select class="je-acc">${accOpts(l.accountId)}</select></td>
+              <td><input type="number" step="0.01" class="je-dr" value="${Number(l.debit || 0)}" /></td>
+              <td><input type="number" step="0.01" class="je-cr" value="${Number(l.credit || 0)}" /></td>
+              <td><button type="button" class="btn btn-sm btn-danger je-rm">X</button></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+      <div style="margin:10px 0; display:flex; justify-content:space-between;">
+        <button type="button" class="btn btn-sm" id="jeAdd">+ Add Line</button>
+        <div id="jeDiff" class="muted"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Post Journal Entry</button>
+      </div>
+    </form>
+  `);
+
+  const tbody = document.getElementById("jeLines");
+  function checkDiff() {
+    let dr = 0, cr = 0;
+    tbody.querySelectorAll("tr").forEach(tr => {
+      dr += Number(tr.querySelector(".je-dr").value || 0);
+      cr += Number(tr.querySelector(".je-cr").value || 0);
+    });
+    const diff = dr - cr;
+    document.getElementById("jeDiff").innerHTML = `Debits: <strong>${fmt(dr)}</strong> | Credits: <strong>${fmt(cr)}</strong> | Diff: <strong>${fmt(diff)}</strong>`;
+    return Math.abs(diff) < 0.005 && (dr + cr) > 0;
+  }
+  checkDiff();
+  tbody.addEventListener("input", checkDiff);
+  tbody.addEventListener("click", e => {
+    if (e.target.classList.contains("je-rm") && tbody.querySelectorAll("tr").length > 2) {
+      e.target.closest("tr").remove();
+      checkDiff();
+    }
+  });
+  document.getElementById("jeAdd").addEventListener("click", () => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><select class="je-acc">${accOpts(state.accounts[0]?.id)}</select></td>
+      <td><input type="number" step="0.01" class="je-dr" value="0" /></td>
+      <td><input type="number" step="0.01" class="je-cr" value="0" /></td>
+      <td><button type="button" class="btn btn-sm btn-danger je-rm">X</button></td>`;
+    tbody.appendChild(tr);
+    checkDiff();
+  });
+
+  document.getElementById("jeForm").addEventListener("submit", e => {
+    e.preventDefault();
+    if (!checkDiff()) { alert("Journal entry must be balanced (Debits = Credits) and greater than zero."); return; }
+    const lines = [];
+    tbody.querySelectorAll("tr").forEach(tr => {
+      lines.push({
+        accountId: tr.querySelector(".je-acc").value,
+        debit: Number(tr.querySelector(".je-dr").value || 0),
+        credit: Number(tr.querySelector(".je-cr").value || 0)
+      });
+    });
+    const saved = {
+      id: je.id,
+      date: document.getElementById("jeDate").value,
+      memo: document.getElementById("jeMemo").value.trim(),
+      lines
+    };
+    if(lines.some(l=>l.debit<0||l.credit<0||(l.debit&&l.credit)))return alert("Use one positive debit or credit per line.");
+    const idx = state.journals.findIndex(x => x.id === saved.id);
+    if (idx >= 0) state.journals[idx] = saved;
+    else state.journals.push(saved);
+    saveState();
+    closeModal();
+    renderAll();
+    toast("Journal entry saved");
+  });
+}
+
+function deleteJournal(id) {
+ if(id&&state.journals.find(j=>j.id===id)?.sourceType)return alert("Edit or delete the original invoice or expense to update this entry.");
+  if (!confirm("Delete this journal entry?")) return;
+  state.journals = state.journals.filter(j => j.id !== id);
+  saveState();
+  renderAll();
+  toast("Journal entry deleted");
+}
+
+/* CSV Export */
+function exportCsv(kind) {
+  let rows = [];
+  if (kind === "invoices") {
+    rows = [["Vehicle","Trip","Number","Customer","Date","DueDate","Status","Total"], ...visibleInv.map(i => [i.vehicle,i.trip,i.number, getCustomer(i.customerId)?.name || "", i.date, i.dueDate || "", i.status, invoiceTotal(i)])];
+  } else {
+    rows = [["Vehicle","Trip","Category","Ref","Vendor","Date","Status","Amount","Memo"], ...visibleExp.map(e => [e.vehicle,e.trip,getAccount(e.categoryAccountId)?.name,e.ref, getVendor(e.vendorId)?.name || "", e.date, e.status, e.amount, e.memo || ""])];
+  }
+  const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(typeof v==="string"&&/^[=+@\-\t\r]/.test(v)?"'"+v:v??"").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${kind}-export.csv`;
+  a.click();
+}
+
+/* Renderers */
+function renderAll() {
+  renderFleet();
+  document.body.classList.toggle("dark", !!state.dark);
+  document.getElementById("currencySelect").value = state.currency;
+  const q = (document.getElementById("globalSearch").value || "").toLowerCase().trim();
+  const balances = computeBalances();
+
+  const [invFiltered,expFiltered]=dashboard(q);
+  const invHtml = `<table>
+    <thead><tr><th>#</th><th>Customer</th><th>Date</th><th>Status</th><th class="num">Total</th><th class="actions">Actions</th></tr></thead>
+    <tbody>${invFiltered.map(i => `
+      <tr>
+        <td><strong>${esc(i.number)}</strong><small>${esc(tags(i))}</small></td>
+        <td>${esc(getCustomer(i.customerId)?.name || "Customer")}</td>
+        <td>${esc(i.date)}</td>
+        <td><span class="badge badge-${i.status.toLowerCase()}">${esc(i.status)}</span></td>
+        <td class="num">${fmt(invoiceTotal(i))}</td>
+        <td class="actions">
+          <button class="btn btn-sm" onclick="openInvoiceEditor('${i.id}')">Edit</button><button class="btn btn-sm" onclick="openInvoiceEditor('${i.id}',true)">Copy</button>
+          <button class="btn btn-sm" onclick="viewPrintInvoice('${i.id}')">Print</button>
+          ${i.status === "Open" ? `<button class="btn btn-sm btn-primary" onclick="markInvoicePaid('${i.id}')">Pay</button>` : ""}
+          <button class="btn btn-sm btn-danger" onclick="deleteInvoice('${i.id}')">Delete</button>
+        </td>
+      </tr>`).join("") || `<tr><td colspan="6" class="muted">No invoices</td></tr>`}</tbody>
+  </table>`;
+  document.getElementById("invoicesTableWrap").innerHTML = invHtml;
+  $("pickAll").checked=false;const expHtml = `<table>
+    <thead><tr><th>Ref</th><th>Vendor</th><th>Category</th><th>Date</th><th>Status</th><th class="num">Amount</th><th class="actions">Actions</th></tr></thead>
+    <tbody>${expFiltered.map(e => `
+      <tr>
+        <td><input type="checkbox" class="pick no-print" value="${e.id}" aria-label="Select ${esc(e.ref)}" style="width:auto"> <strong>${esc(e.ref)}</strong><small>${esc(tags(e))}</small></td>
+        <td>${esc(getVendor(e.vendorId)?.name || "Vendor")}</td>
+        <td>
+          <button class="btn btn-sm" onclick="openExpenseCategoryModal('${e.id}')">${esc(getAccount(e.categoryAccountId)?.name || "Uncategorized")}</button>
+        </td>
+        <td>${esc(e.date)}</td>
+        <td><span class="badge badge-${e.status === "Paid" ? "paid" : "open"}">${esc(e.status)}</span></td>
+        <td class="num">${fmt(e.amount)}</td>
+        <td class="actions">
+          <button class="btn btn-sm" onclick="openExpenseEditor('${e.id}')">Edit</button><button class="btn btn-sm" onclick="openExpenseEditor('${e.id}',true)">Copy</button>
+          ${e.status !== "Paid" ? `<button class="btn btn-sm btn-primary" onclick="payExpenseBill('${e.id}')">Pay</button>` : ""}
+          <button class="btn btn-sm btn-danger" onclick="deleteExpense('${e.id}')">Delete</button>
+        </td>
+      </tr>`).join("") || `<tr><td colspan="7" class="muted">No expenses</td></tr>`}</tbody>
+  </table>`;
+  document.getElementById("expensesTableWrap").innerHTML = expHtml;
+
+
+  // Customers
+  document.getElementById("customersTableWrap").innerHTML = `<table>
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th class="actions">Actions</th></tr></thead>
+    <tbody>${state.customers.filter(c => !q || `${c.name} ${c.email}`.toLowerCase().includes(q)).map(c => `
+      <tr>
+        <td><strong>${esc(c.name)}</strong></td>
+        <td>${esc(c.email)}</td>
+        <td>${esc(c.phone)}</td>
+        <td class="actions">
+          <button class="btn btn-sm" onclick="openPartyModal('customer','${c.id}')">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteCustomer('${c.id}')">Delete</button>
+        </td>
+      </tr>`).join("")}</tbody>
+  </table>`;
+
+  // Vendors
+  document.getElementById("vendorsTableWrap").innerHTML = `<table>
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th class="actions">Actions</th></tr></thead>
+    <tbody>${state.vendors.filter(v => !q || `${v.name} ${v.email}`.toLowerCase().includes(q)).map(v => `
+      <tr>
+        <td><strong>${esc(v.name)}</strong></td>
+        <td>${esc(v.email)}</td>
+        <td>${esc(v.phone)}</td>
+        <td class="actions">
+          <button class="btn btn-sm" onclick="openPartyModal('vendor','${v.id}')">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteVendor('${v.id}')">Delete</button>
+        </td>
+      </tr>`).join("")}</tbody>
+  </table>`;
+
+  // Banking
+  const assetAccs = state.accounts.filter(a => a.type === "Asset");
+  const recSel = document.getElementById("recAccountSelect");
+  const prevRec = recSel.value;
+  recSel.innerHTML = assetAccs.map(a => `<option value="${a.id}">${esc(a.code)} - ${esc(a.name)}</option>`).join("");
+  if (prevRec && assetAccs.some(a => a.id === prevRec)) recSel.value = prevRec;
+
+  document.getElementById("bankAccountsTableWrap").innerHTML = `<table>
+    <thead><tr><th>Code</th><th>Account</th><th class="num">Balance</th></tr></thead>
+    <tbody>${assetAccs.map(a => `<tr><td>${esc(a.code)}</td><td>${esc(a.name)}</td><td class="num">${fmt(netBalance(a, balances[a.id]))}</td></tr>`).join("")}</tbody>
+  </table>`;
+
+  // Accounts
+  document.getElementById("accountsTableWrap").innerHTML = `<table>
+    <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Normal</th><th class="num">Balance</th><th class="actions">Actions</th></tr></thead>
+    <tbody>${state.accounts.filter(a => !q || `${a.code} ${a.name} ${a.type}`.toLowerCase().includes(q)).map(a => `
+      <tr>
+        <td>${esc(a.code)}</td>
+        <td><strong>${esc(a.name)}</strong></td>
+        <td>${esc(a.type)}</td>
+        <td>${esc(a.normal)}</td>
+        <td class="num">${fmt(netBalance(a, balances[a.id]))}</td>
+        <td class="actions">
+          <button class="btn btn-sm" onclick="openAccountModal('${a.id}')">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteAccount('${a.id}')">Delete</button>
+        </td>
+      </tr>`).join("")}</tbody>
+  </table>`;
+
+  // Journal
+  document.getElementById("journalTableWrap").innerHTML = `<table>
+    <thead><tr><th>Date</th><th>Memo</th><th>Lines</th><th class="actions">Actions</th></tr></thead>
+    <tbody>${state.journals.filter(j => !q || `${j.memo} ${j.date}`.toLowerCase().includes(q)).map(j => `
+      <tr>
+        <td>${esc(j.date)}</td>
+        <td><strong>${esc(j.memo)}</strong></td>
+        <td>${(j.lines || []).map(l => `${esc(getAccount(l.accountId)?.name || l.accountId)}: Dr ${fmt(l.debit)} / Cr ${fmt(l.credit)}`).join("<br>")}</td>
+        <td class="actions">
+          <button class="btn btn-sm" onclick="openJournalModal('${j.id}')">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteJournal('${j.id}')">Delete</button>
+        </td>
+      </tr>`).join("")}</tbody>
+  </table>`;
+
+  // Ledger
+  document.getElementById("ledgerWrap").innerHTML = state.accounts.map(a => {
+    const rows = [];
+    let running = 0;
+    state.journals.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(je => {
+      (je.lines || []).forEach(l => {
+        if (l.accountId === a.id) {
+          const dr = Number(l.debit || 0), cr = Number(l.credit || 0);
+          running += a.normal === "Debit" ? (dr - cr) : (cr - dr);
+          rows.push(`<tr><td>${esc(je.date)}</td><td>${esc(je.memo)}</td><td class="num">${fmt(dr)}</td><td class="num">${fmt(cr)}</td><td class="num"><strong>${fmt(running)}</strong></td></tr>`);
+        }
+      });
+    });
+    return `<div style="margin-bottom:16px;">
+      <h2 style="margin-bottom:6px;">${esc(a.code)} - ${esc(a.name)}</h2>
+      <table><thead><tr><th>Date</th><th>Memo</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr></thead>
+      <tbody>${rows.join("") || `<tr><td colspan="5" class="muted">No activity</td></tr>`}</tbody></table>
+    </div>`;
+  }).join("");
+
+  // Reports
+  const rev = state.accounts.filter(a => a.type === "Revenue").reduce((s, a) => s + netBalance(a, balances[a.id]), 0);
+  const exp = state.accounts.filter(a => a.type === "Expense").reduce((s, a) => s + netBalance(a, balances[a.id]), 0);
+  const netInc = rev - exp;
+  const assets = state.accounts.filter(a => a.type === "Asset").reduce((s, a) => s + netBalance(a, balances[a.id]), 0);
+  const liab = state.accounts.filter(a => a.type === "Liability").reduce((s, a) => s + netBalance(a, balances[a.id]), 0);
+  const eq = state.accounts.filter(a => a.type === "Equity").reduce((s, a) => s + netBalance(a, balances[a.id]), 0) + netInc;
+
+  document.getElementById("pnlCard").innerHTML = `<h2>Profit &amp; Loss</h2>
+    <table>
+      <tr><td>Total Revenue</td><td class="num">${fmt(rev)}</td></tr>
+      <tr><td>Total Expenses</td><td class="num">${fmt(exp)}</td></tr>
+      <tr><td><strong>Net Income</strong></td><td class="num"><strong>${fmt(netInc)}</strong></td></tr>
+    </table>`;
+
+  document.getElementById("bsCard").innerHTML = `<h2>Balance Sheet</h2>
+    <table>
+      <tr><td>Total Assets</td><td class="num">${fmt(assets)}</td></tr>
+      <tr><td>Total Liabilities</td><td class="num">${fmt(liab)}</td></tr>
+      <tr><td>Total Equity (incl. Net Income)</td><td class="num">${fmt(eq)}</td></tr>
+    </table>`;
+
+  let drSum = 0, crSum = 0;
+  const tbRows = state.accounts.map(a => {
+    const b = balances[a.id] || { debit: 0, credit: 0 };
+    const n = netBalance(a, b);
+    const dr = a.normal === "Debit" && n >= 0 ? n : (a.normal === "Credit" && n < 0 ? -n : 0);
+    const cr = a.normal === "Credit" && n >= 0 ? n : (a.normal === "Debit" && n < 0 ? -n : 0);
+    drSum += dr; crSum += cr;
+    return `<tr><td>${esc(a.code)} - ${esc(a.name)}</td><td class="num">${fmt(dr)}</td><td class="num">${fmt(cr)}</td></tr>`;
+  }).join("");
+  document.getElementById("tbCard").innerHTML = `<h2>Trial Balance</h2>
+    <table><thead><tr><th>Account</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
+    <tbody>${tbRows}</tbody>
+    <tfoot><tr><td><strong>Total</strong></td><td class="num"><strong>${fmt(drSum)}</strong></td><td class="num"><strong>${fmt(crSum)}</strong></td></tr></tfoot></table>`;
+}
+
+/* Events */
+document.getElementById("globalSearch").addEventListener("input", renderAll);
+document.getElementById("currencySelect").addEventListener("change", e => { state.currency = e.target.value; saveState(); renderAll(); });
+document.getElementById("btnThemeToggle").addEventListener("click", () => { state.dark = !state.dark; saveState(); renderAll(); });
+document.getElementById("btnPrintCurrentPage").addEventListener("click", () => currentPage==="fleet"?window.print():printSection(`page-${currentPage}`));
+document.getElementById("btnOpenNewInvoice").addEventListener("click", () => openInvoiceEditor(null));
+document.getElementById("btnQuickNewInvoice").addEventListener("click", () => openInvoiceEditor(null));
+document.getElementById("btnOpenNewExpense").addEventListener("click", () => openExpenseEditor(null));
+document.getElementById("btnQuickNewExpense").addEventListener("click", () => openExpenseEditor(null));
+document.getElementById("btnAddCustomer").addEventListener("click", () => openPartyModal("customer"));
+document.getElementById("btnAddVendor").addEventListener("click", () => openPartyModal("vendor"));
+document.getElementById("btnAddAccount").addEventListener("click", () => openAccountModal(null));
+document.getElementById("btnOpenJournalModal").addEventListener("click", () => openJournalModal(null));
+
+document.getElementById("btnRunRec").addEventListener("click", () => {
+  const accId = document.getElementById("recAccountSelect").value;
+  const acc = getAccount(accId);
+  const balances = computeBalances();
+  const bookBal = netBalance(acc, balances[accId]);
+  const stmtBal = Number(document.getElementById("recStatementBalance").value || 0);
+  const diff = stmtBal - bookBal;
+  document.getElementById("recResult").innerHTML = `Book Balance: <strong>${fmt(bookBal)}</strong> | Statement: <strong>${fmt(stmtBal)}</strong> | Difference: <strong>${fmt(diff)}</strong> ${Math.abs(diff) < 0.005 ? '<span class="badge badge-paid">Reconciled</span>' : '<span class="badge badge-open">Out of Balance</span>'}`;
+});
+
+document.getElementById("btnExportJson").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "bookkeeping-backup.json";
+  a.click();
+});
+
+document.getElementById("importJsonInput").addEventListener("change", e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const incoming=JSON.parse(reader.result);validate(incoming);if(incoming.fleet)checkFleet(incoming.fleet);
+      if(!confirm("Replace current books with "+incoming.invoices.length+" invoices and "+incoming.expenses.length+" expenses? "+(incoming.fleet?"Replace fleet with "+incoming.fleet.length+" entries.":"Keep existing fleet entries.")))return;
+      incoming.fleet??=state.fleet;state=incoming;linkLegacy();resetFilters();
+      saveState();
+      renderAll();
+      toast("Backup restored");
+    } catch { alert("Invalid JSON file."); }
+  };
+  reader.readAsText(file); e.target.value="";
+});
+
+document.getElementById("btnResetDemo").addEventListener("click", () => {
+  if (!confirm("Replace general books with demo data? Vehicle records will remain.")) return;
+  state = {...createDefaultState(),fleet:state.fleet};resetFilters();
+  saveState();
+  renderAll();
+  toast("Demo data restored");
+});
+
+const fm=$("fmonth"),fv=$("fv"),scopeBox=$("scope"),fkeys=["income","driverCost","maintenance","payroll"],labels=["Trip income","Driver expenses","Maintenance","Payroll","Net balance"],types=["Exit","Backload","Outside","Maintenance","Payroll","Driver expense"];
+const amount=n=>Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),balance=x=>cents(x.income-x.driverCost-x.maintenance-x.payroll),groupOf=x=>x.type==="Outside"?"Outside":Object.hasOwn(roster,x.v)?"Fleet":"Review";
+const groupTitle=v=>roster[v]==="Partner Truck"?"Partner truck":Object.hasOwn(roster,v)?"Fleet":"Unlisted";
+let shown=[],initialMonth="2026-09";
+function checkFleet(rows){
+ if(!Array.isArray(rows)||new Set(rows.map(x=>x.id)).size!==rows.length||rows.some(x=>!/^[-\w]+$/.test(x.id)||typeof x.id!=="string"||!types.includes(x.type)||typeof x.v!=="string"||!/^\d{4}-\d\d-\d\d$/.test(x.date)||fkeys.some(k=>!Number.isFinite(x[k]))))throw Error()
+}
+function totals(rows){return [...fkeys.map(k=>cents(rows.reduce((n,x)=>n+x[k],0))),cents(rows.reduce((n,x)=>n+balance(x),0))]}
+function clearFleet(){fv.value="";$("globalSearch").value="";renderFleet()}
+function pickTruck(v){fv.value=v;renderFleet();window.scrollTo(0,0)}
+fm.onchange=clearFleet;scopeBox.onchange=clearFleet;fv.onchange=renderFleet;
+function reviewImport(){
+openModal("September 2026 · Import notes",`<div style="font-size:14px;line-height:1.6"><b>Original workbook · SEPT-2026.xlsx</b>
+<p>57 exit trips, 15 backloads, 2 outside trips, 92 maintenance entries and 18 payroll lines. The dated entries determine the month. Summary rows and the mixed-month Sheet1 example were excluded.</p>
+<table><tr><td>Excel dashboard balance</td><td class="num">−18,394</td></tr><tr><td>Costs omitted when trip margin was zero<br>57456 (3,530), 47229 (4,295), 300053 (4,300)</td><td class="num">−12,125</td></tr><tr><td>Move truck 57068 repair to 6 August, row 33</td><td class="num">+1,700</td></tr><tr><td><b>September · 18 listed trucks</b></td><td class="num"><b>−28,819</b></td></tr><tr><td>Unlisted · 254721, 19516, 185323, 293667, 218304</td><td class="num">+770</td></tr><tr><td>Outside-Truck · two trips on 254271</td><td class="num">+3,400</td></tr><tr><td><b>All September rows · QAR</b></td><td class="num"><b>−24,649</b></td></tr></table>
+<p>These figures describe the original import. Check vehicle 254721 on Exit_Trip row 58 before changing it to 254271. Outside trips are separate by default. Select All records to combine them.</p>
+<p>Exit income uses Agreed and driver expenses use Trip Money. Backloads use Trip Amount and Expense. These are operational figures, not confirmed customer receipts or bank payments. Imported entries are kept out of the general journal. Use Add entry for later months.</p></div>`)}
+function renderFleet(){
+ const active=currentPage==="fleet";document.body.classList.toggle("fleetView",active);
+ $("globalSearch").placeholder=active?"Search vehicle, driver, delivery, supplier…":"Search records, trips, vehicles…";
+ if(!active)return;
+ const months=[...new Set(state.fleet.map(x=>x.date.slice(0,7)))].sort().reverse();
+ const m=initialMonth||fm.value;initialMonth="";
+ fm.innerHTML=months.map(v=>`<option value="${v}">${new Date(v+"-01T12:00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</option>`).join("");
+ if(months.includes(m))fm.value=m;
+ const q=$("globalSearch").value.trim().toLowerCase(),all=state.fleet.filter(x=>x.date.startsWith(fm.value)),base=all.filter(x=>scopeBox.value==="All"||groupOf(x)===scopeBox.value);
+ const vs=[...new Set(base.map(x=>x.v))].sort((a,b)=>a.localeCompare(b,"en",{numeric:true}));
+ opts(fv,vs,"All vehicles");
+ $("numbers").innerHTML=[...new Set([...Object.keys(roster),...state.fleet.map(x=>x.v)])].map(v=>`<option value="${esc(v)}"></option>`).join("");
+ const v=fv.value;
+ shown=base.filter(x=>(!v||v===x.v)&&(!q||Object.values(x).join(" ").toLowerCase().includes(q))).sort((a,b)=>a.date.localeCompare(b.date));
+ const sums=totals(shown),numbers=[...new Set(shown.map(x=>x.v))].sort((a,b)=>a.localeCompare(b,"en",{numeric:true}));
+ const cells=a=>a.map((n,i)=>`<td class="money ${i===4?(n<0?"minus":"plus"):""}" data-label="${labels[i]}">${i===4?"<b>":""}${amount(n)}${i===4?"</b>":""}</td>`).join("");
+ const title=v?"Vehicle "+v:"Monthly summary";
+ $("fleetSub").textContent=[state.company||"Vehicle records",fm.selectedOptions[0]?.text,scopeBox.selectedOptions[0].text,"QAR",q?"Search · "+q:""].filter(Boolean).join("   /   ");
+ const cards=sums.map((n,i)=>`<div class="card ${i===4?"hero":""}"><div class="kpi-label">${labels[i]}</div><div class="kpi-val">${amount(n)}</div></div>`).join("");
+ const trips=shown.filter(x=>types.slice(0,3).includes(x.type));
+ const summary=v?"":numbers.map(num=>{
+ const rows=shown.filter(x=>x.v===num),a=totals(rows);
+ return `<tr data-v="${esc(num)}"><td><button class="link">${esc(num)} →</button><small>${groupTitle(num)}</small></td><td data-label="Trips">${rows.filter(x=>types.slice(0,3).includes(x.type)).length}</td>${cells(a)}</tr>`}).join("");
+ let running=0;
+ const detail=v?shown.map(x=>{
+ running=cents(running+balance(x));
+ return `<tr><td>${esc(x.date)}<small>${esc(x.type)}</small></td><td class="description"><b>${esc([x.route,x.ref,x.details,x.type==="Payroll"?"Salary":""].filter(Boolean).join(" · "))}</b><div>${esc([x.driver,x.party,x.category,x.status,x.note].filter(Boolean).join(" · "))}</div><small>${esc(x.source||"Manual entry")}${x.edited?" · Edited":""}</small></td>${cells([...fkeys.map(k=>x[k]),running])}<td class="no-print"><button class="btn btn-sm" onclick="entryForm('${x.id}')">Edit</button></td></tr>`}).join(""):"";
+ const info=["Exit","Backload","Outside"].map(t=>{let rows=trips.filter(x=>x.type===t);return rows.length?`<span>${t} · ${rows.length} ${rows.length===1?"trip":"trips"} · ${amount(totals(rows)[0])}</span>`:""}).join("");
+ const extra=all.filter(x=>x.type==="Outside"&&(!v||v===x.v)).length;
+ $("fbody").innerHTML=`<div class="grid-4">${cards}</div><div class="card"><div class="split"><h2>${esc(title)} <span class="muted"> · ${shown.length} records${v?"":" · "+numbers.length+" vehicles"}</span></h2>${v?'<button class="link no-print" onclick="clearFleet()">← All vehicles</button>':'<span class="muted no-print">Select a vehicle to open its ledger</span>'}</div>
+ <div class="fbar">${info}<span>Trip margin · ${amount(sums[0]-sums[1])}</span></div>
+ ${scopeBox.value==="Fleet"&&fm.value==="2026-09"&&(!v||extra)?`<p class="muted">${v?"":"Unlisted vehicles are separate. "}${extra?extra+" outside trips excluded. ":""}<button class="link no-print" onclick="scopeBox.value='All';renderFleet()">Include all records</button></p>`:""}
+ ${shown.length?`<table><thead><tr>${v?"<th>Date / Type</th><th>Trip or expense details</th>":"<th>Vehicle</th><th>Trips</th>"}${labels.map((l,i)=>'<th class="num">'+(v&&i===4?"Running balance":l)+'</th>').join("")}${v?'<th class="no-print"></th>':""}</tr></thead><tbody>${v?detail:summary}</tbody><tfoot><tr class="ftotal"><td colspan="2">Monthly balance · QAR</td>${cells(sums)}${v?'<td class="no-print"></td>':""}</tr></tfoot></table>`:"<p>No entries match this selection. Try All records or clear the search.</p>"}
+ <p class="muted">Monthly balance starts at zero. Trip income less driver expenses, maintenance and payroll. Search narrows all figures. These operating records are separate from the books dashboard and general ledger.</p></div>`;
+ document.querySelectorAll("#fbody tr[data-v]").forEach(r=>r.onclick=()=>pickTruck(r.dataset.v));
+}
+function entryForm(id){
+ const old=state.fleet.find(x=>x.id===id),x=old||{date:fm.value?fm.value+"-01":today(),v:fv.value,type:scopeBox.value==="Outside"?"Outside":"Exit"};
+ const field=(k,l,t="text")=>`<div><label for="fe-${k}">${l}</label><input id="fe-${k}" type="${t}" value="${esc(x[k]??"")}" ${k==="v"?'list="numbers" required':k==="date"?"required":t==="number"?'min="0" step="0.01"':""}></div>`;
+ openModal(old?"Edit vehicle entry":"New vehicle entry",`<form id="fedit"><div class="form-row">${field("v","Vehicle","text")}${field("date","Date","date")}<div><label>Entry type</label><select id="fe-type">${types.map(t=>`<option ${x.type===t?"selected":""}>${t}</option>`).join("")}</select></div></div>
+ <div class="form-row">${field("driver","Driver")}${field("route","Destination / Origin")}${field("ref","Delivery note / Reference")}</div>
+ <div class="form-row">${field("party","Contact / Agent / Supplier")}${field("status","Invoice status")}${field("category","Category")}</div>
+ <div class="form-row">${field("details","Description")}${field("note","Remarks")}</div>
+ <div class="form-row">${fkeys.map((k,i)=>field(k,labels[i]+" (QAR)","number")).join("")}</div>
+ <div class="split"><div class="muted">${esc(x.source||"Manual entry")} · <b id="fe-net"></b></div><div>${old?'<button type="button" class="btn btn-danger" id="fremove">Delete</button>':""} <button class="btn btn-primary">Save entry</button></div></div></form>`);
+ const get=k=>$("fe-"+k).value.trim();
+ function update(){
+ let t=get("type"),allowed=t==="Payroll"?["payroll"]:t==="Maintenance"?["maintenance"]:t==="Driver expense"?["driverCost"]:["income","driverCost"];
+ let a={};for(let k of fkeys){let el=$("fe-"+k);el.disabled=!allowed.includes(k);el.parentNode.hidden=el.disabled;a[k]=el.disabled?0:Number(el.value)}
+ $("fe-net").textContent="Net QAR "+amount(balance(a));return a}
+ $("fedit").oninput=update;update();
+ if(old)$("fremove").onclick=()=>{if(confirm("Delete this entry from the vehicle ledger?")){state.fleet=state.fleet.filter(r=>r.id!==id);saveState();closeModal();renderAll()}};
+ $("fedit").onsubmit=e=>{e.preventDefault();let r={...x,...update(),id:id||uid("fleet"),edited:!!old};
+ for(let k of ["date","v","type","driver","route","ref","party","status","category","details","note"])r[k]=get(k);
+ if(!r.v||!fkeys.some(k=>r[k]>0))return alert("Enter a vehicle and at least one positive amount.");
+ if(old)Object.assign(old,r);else state.fleet.push(r);
+ saveState();closeModal();initialMonth=r.date.slice(0,7);scopeBox.value=groupOf(r);$("globalSearch").value="";renderAll();pickTruck(r.v);toast("Vehicle ledger saved")}
+}
+function fleetCSV(){
+ const cols=["v","date","type","driver","route","ref","party","status","category","details","note",...fkeys];
+ let rolling=new Map(),rows=[["Vehicle","Date","Type","Driver","Destination / Origin","Delivery","Contact / Agent / Supplier","Invoice status","Category","Details","Remarks",...labels.slice(0,4),"Entry net","Vehicle running balance","Source","Edited"]];
+ for(let x of shown.slice().sort((a,b)=>a.v.localeCompare(b.v))){rolling.set(x.v,cents((rolling.get(x.v)||0)+balance(x)));rows.push([...cols.map(k=>x[k]),balance(x),rolling.get(x.v),x.source,x.edited?"Yes":""])}
+ const csv=rows.map(r=>r.map(v=>'"'+String(typeof v==="string"&&/^[=+@\-\t\r]/.test(v)&&v!=="-"?"'"+v:v??"").replaceAll('"','""')+'"').join(",")).join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));a.download="Ledger-"+fm.value+"-"+(fv.value||scopeBox.value)+"-QAR.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+
+setup();renderAll();
+</script>
+</body>
+</html>
